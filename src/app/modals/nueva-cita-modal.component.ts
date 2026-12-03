@@ -1,3 +1,5 @@
+import { inject } from '@angular/core';
+import { PriceVisibilityService } from '../auth/price-visibility.service';
 import { Component, EventEmitter, Output, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import {
@@ -44,6 +46,7 @@ interface StaffMember {
   templateUrl: 'nueva-cita-modal.component.html',
 })
 export class NuevaCitaModalComponent {
+  readonly prices = inject(PriceVisibilityService);
   readonly icons = {
     Calendar,
     Clock,
@@ -181,8 +184,8 @@ export class NuevaCitaModalComponent {
           ? 'HOY'
           : i === 1
             ? 'MAÑANA'
-            : d.toLocaleDateString('es-ES', { weekday: 'short' }).toUpperCase();
-      let subLabel = `${d.getDate()} ${d.toLocaleDateString('es-ES', { month: 'short' })}`;
+            : d.toLocaleDateString('es-MX', { weekday: 'short' }).toUpperCase();
+      let subLabel = `${d.getDate()} ${d.toLocaleDateString('es-MX', { month: 'short' })}`;
 
       dates.push({
         label,

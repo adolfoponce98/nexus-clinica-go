@@ -1,3 +1,8 @@
+import { FollowupVisibilityService } from './followup-visibility.service';
+import { defaultFollowupVisibility } from './followup-visibility';
+import { MatDialog } from '@angular/material/dialog';
+import { MissingSignatureDialogComponent } from '../../clinical/missing-signature-dialog.component';
+import { decodeContextId } from './followup-utils';
 import { BillingService } from '../../planes/billing.service';
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router, convertToParamMap } from '@angular/router';
@@ -30,29 +35,39 @@ function setup(code = 'GEN', note: any = null) {
     branchId: () => 'office-a',
     post: vi.fn(
       async (url: string, p: any): Promise<any> =>
-        url === API_URLS.GETPATIENTEXPEDIENT
-          ? { patient }
-          : url === API_URLS.GETPATIENTFOLLOWUP
-            ? { followUp: note }
-            : url === API_URLS.GET_PRIVATE_PSYCHOTHERAPY_NOTES
-              ? { text: 'Nota privada' }
-              : url === API_URLS.GENERATEMEDICALSUMMARY
-                ? {
-                    data: {
-                      clinicalCore: { chiefComplaint: 'Del dictado' },
-                      specialtyData: { mood: 'Capturado' },
-                      summaryText: 'Resumen',
-                    },
-                  }
-                : { followUpId: p.requestId, numeroDeConsulta: 'EXP-C-001' },
+        url === API_URLS.GET_CLINICAL_IDENTITY
+          ? { profile: { signatureImage: 'signature-test' } }
+          : url === API_URLS.GETPATIENTEXPEDIENT
+            ? { patient }
+            : url === API_URLS.GETPATIENTFOLLOWUP
+              ? { followUp: note }
+              : url === API_URLS.GET_PRIVATE_PSYCHOTHERAPY_NOTES
+                ? { text: 'Nota privada' }
+                : url === API_URLS.GENERATEMEDICALSUMMARY
+                  ? {
+                      data: {
+                        clinicalCore: { chiefComplaint: 'Del dictado' },
+                        specialtyData: { mood: 'Capturado' },
+                        summaryText: 'Resumen',
+                      },
+                    }
+                  : { followUpId: p.requestId, numeroDeConsulta: 'EXP-C-001' },
     ),
+  };
+  const visibility = {
+    value: defaultFollowupVisibility(),
+    load: vi.fn(async () => defaultFollowupVisibility()),
   };
   const permissions = { can: vi.fn(() => true) },
     closed = new Subject<any>();
   const prescriptions = { open: vi.fn(() => closed) };
+  const signatureClosed = new Subject<boolean>();
+  const dialogs = { open: vi.fn(() => ({ afterClosed: () => signatureClosed })) };
   TestBed.configureTestingModule({
     imports: [FollowupWorkspaceComponent],
     providers: [
+      { provide: FollowupVisibilityService, useValue: visibility },
+      { provide: MatDialog, useValue: dialogs },
       {
         provide: BillingService,
         useValue: {
@@ -79,7 +94,17 @@ function setup(code = 'GEN', note: any = null) {
   const fixture = TestBed.createComponent(FollowupWorkspaceComponent),
     c = fixture.componentInstance;
   c.specialtyCode = code;
-  return { fixture, c, api, permissions, closed, prescriptions };
+  return {
+    fixture,
+    c,
+    api,
+    permissions,
+    closed,
+    prescriptions,
+    dialogs,
+    signatureClosed,
+    visibility,
+  };
 }
 describe('Specialty follow-up workspace', () => {
   it('writes clinical core, specialty version, attachments and stable consultation ID', async () => {
@@ -223,8 +248,9 @@ describe('Specialty follow-up workspace', () => {
     }
   });
   it('uploads a 3D capture through the existing attachment flow before closing the viewer', async () => {
-    const { c } = setup();
-    await c.load();
+    const { fixture, c } = setup();
+    fixture.detectChanges();
+    await fixture.whenStable();
     c.expanded.set(true);
     const file = new File(['image'], 'Infografia.png', { type: 'image/png' });
     let finish!: (value: boolean) => void;
@@ -258,6 +284,7 @@ describe('Specialty follow-up workspace', () => {
     const billing = TestBed.inject(BillingService);
     vi.spyOn(billing, 'state').mockReturnValue({ aiCredits: 0 } as any);
     c.transcript = 'Paciente refiere mejoría del dolor';
+    fixture.changeDetectorRef.markForCheck();
     fixture.detectChanges();
     const button = fixture.nativeElement.querySelector('.ai-button') as HTMLButtonElement;
     expect(button.textContent).toContain('Interpretar resumen clínico');
@@ -384,6 +411,7 @@ describe('Specialty follow-up workspace', () => {
       },
     };
     c.core.familyHistory = 'Dato de la consulta actual';
+    fixture.changeDetectorRef.markForCheck();
     fixture.detectChanges();
     const context = fixture.nativeElement.querySelector('app-followup-context') as HTMLElement;
     expect(context.textContent).toContain('Antecedente familiar de prueba');
@@ -410,6 +438,59 @@ describe('Specialty follow-up workspace', () => {
     expect(api.post.mock.calls.some(([url]) => url === API_URLS.FINALIZE_CLINICAL_NOTE)).toBe(
       false,
     );
+  });
+  it('saves an unsigned draft and returns to the patient only after accepting the missing-signature notice', async () => {
+    const { fixture, c, api, dialogs, signatureClosed } = setup('PED');
+    fixture.detectChanges();
+    await fixture.whenStable();
+    c.medicalSummary = 'Resumen médico';
+    const existing = api.post.getMockImplementation()!;
+    api.post.mockImplementation((url: string, p: any) =>
+      url === API_URLS.GET_CLINICAL_IDENTITY
+        ? Promise.resolve({ profile: { signatureImage: '' } })
+        : existing(url, p),
+    );
+    const workflow = { followUpId: '', review: vi.fn(), error: () => '' },
+      router = TestBed.inject(Router);
+    const pending = c.saveAndReview(workflow as any);
+    await vi.waitFor(() => expect(dialogs.open).toHaveBeenCalledOnce());
+    expect(dialogs.open).toHaveBeenCalledWith(
+      MissingSignatureDialogComponent,
+      expect.objectContaining({ disableClose: true }),
+    );
+    expect(c.savedFollowUpId()).toBeTruthy();
+    expect(c.note.state).toBe('DRAFT');
+    expect(workflow.review).not.toHaveBeenCalled();
+    expect(router.navigate).not.toHaveBeenCalled();
+    expect(api.post.mock.calls.some(([url]) => url === API_URLS.FINALIZE_CLINICAL_NOTE)).toBe(
+      false,
+    );
+    signatureClosed.next(true);
+    signatureClosed.complete();
+    await pending;
+    const commands = (router.navigate as any).mock.calls[0][0];
+    expect(commands[0]).toBe('/expediente');
+    expect(decodeContextId(commands[1])).toBe('patient-a');
+    expect(c.reviewing()).toBe(false);
+  });
+  it('keeps a saved draft and reports a signature lookup failure without falsely saying the signature is missing', async () => {
+    const { fixture, c, api, dialogs } = setup();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    c.medicalSummary = 'Resumen';
+    const existing = api.post.getMockImplementation()!;
+    api.post.mockImplementation((url: string, p: any) =>
+      url === API_URLS.GET_CLINICAL_IDENTITY
+        ? Promise.reject(new Error('Sin conexión'))
+        : existing(url, p),
+    );
+    const workflow = { review: vi.fn(), error: () => '' };
+    await c.saveAndReview(workflow as any);
+    expect(c.savedFollowUpId()).toBeTruthy();
+    expect(workflow.review).not.toHaveBeenCalled();
+    expect(dialogs.open).not.toHaveBeenCalled();
+    expect(c.error()).toContain('quedó guardada');
+    expect(c.error()).toContain('Sin conexión');
   });
   it('does not open a stale saved version when saving the consultation fails', async () => {
     const { c, api } = setup();
@@ -471,7 +552,9 @@ describe('Automatic structured dictation mapping', () => {
       Array.from(root.querySelectorAll<HTMLSelectElement>('#followup-consultation select')).some(
         (el) => el.value === 'Reservado',
       ),
-    ).toBe(true);
+    ).toBe(false);
+    expect(root.textContent).not.toContain('Pronóstico para la vida');
+    expect(root.textContent).not.toContain('Pronóstico para la función');
     expect(
       Array.from(root.querySelectorAll<HTMLInputElement>('#followup-clinical input')).some(
         (el) => el.value === '72',
@@ -558,5 +641,108 @@ describe('Consultation layout and persistent actions', () => {
     const history = root.querySelector('details.history-disclosure') as HTMLDetailsElement;
     expect(history.open).toBe(false);
     expect(root.querySelector('.history-card.critical')?.textContent).toContain('Alergias');
+  });
+  it('preserves durable storage references when saving attachments in the clinical note', async () => {
+    const { fixture, c, api } = setup();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    c.medicalSummary = 'Resumen clínico de prueba';
+    c.attachments.set([
+      {
+        id: 'photo',
+        name: 'Foto.png',
+        type: 'image',
+        url: 'https://example.test/read.png',
+        smallUrl: 'https://example.test/small.png',
+        storagePath: 'patients/patient-a/photo.png',
+        storageBucket: 'clinic-test.firebasestorage.app',
+      },
+    ]);
+    await c.save();
+    const write = api.post.mock.calls.find(([url]) => url === API_URLS.SAVEPATIENTFOLLOWUP)![1];
+    expect(write.attachedImagesUrls[0]).toMatchObject({
+      storagePath: 'patients/patient-a/photo.png',
+      storageBucket: 'clinic-test.firebasestorage.app',
+    });
+  });
+});
+
+describe('Saved consultation visibility', () => {
+  it('applies hidden tabs and fields to a new consultation while preserving captured values', async () => {
+    const { fixture, c, api, visibility } = setup('TRAUM');
+    visibility.value.tabs = { clinical: false, specialty: false };
+    visibility.value.fields = { treatment: false, dictation: false };
+    fixture.detectChanges();
+    await c.load();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(c.error()).toBe('');
+    expect(c.loading()).toBe(false);
+    c.core.treatment = 'Conservar';
+    c.medicalSummary = 'Resumen de prueba';
+    fixture.changeDetectorRef.markForCheck();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('#followup-clinical')).toBeNull();
+    expect(fixture.nativeElement.querySelector('#followup-specialty')).toBeNull();
+    expect(fixture.nativeElement.querySelector('.floating-voice')).toBeNull();
+    expect(fixture.nativeElement.querySelector('#followup-consultation')).not.toBeNull();
+    await c.save();
+    const write = api.post.mock.calls.find(([url]) => url === API_URLS.SAVEPATIENTFOLLOWUP)![1];
+    expect(write.clinicalCore.treatment).toBe('Conservar');
+    fixture.componentRef.setInput('readOnly', true);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('#followup-clinical')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('#followup-specialty')).not.toBeNull();
+  });
+});
+
+describe('Interpretation wait animation lifecycle', () => {
+  it('appears during the real request state and disappears after the summary is applied', async () => {
+    const { fixture, c, api } = setup('TRAUM');
+    fixture.detectChanges();
+    await fixture.whenStable();
+    let resolve!: (value: any) => void;
+    const response = new Promise<any>((done) => (resolve = done));
+    const original = api.post.getMockImplementation()!;
+    api.post.mockImplementation(async (url, payload) =>
+      url === API_URLS.GENERATEMEDICALSUMMARY ? response : original(url, payload),
+    );
+    c.transcript = 'Dictado de prueba';
+    const pending = c.extract();
+    fixture.detectChanges();
+    expect(document.querySelector('.clinical-interpretation-screen')).not.toBeNull();
+    resolve({
+      data: {
+        summaryText: 'Resumen listo',
+        specialtyCode: 'TRAUM',
+        clinicalCore: { chiefComplaint: 'Motivo' },
+        specialtyData: {},
+      },
+    });
+    await pending;
+    fixture.detectChanges();
+    expect(document.querySelector('.clinical-interpretation-screen')).toBeNull();
+    expect(c.medicalSummary).toBe('Resumen listo');
+    expect(c.aiBusy()).toBe(false);
+  });
+  it('removes the animation on failure and preserves the error for the doctor', async () => {
+    const { fixture, c, api } = setup('TRAUM');
+    fixture.detectChanges();
+    await fixture.whenStable();
+    let reject!: (reason: any) => void;
+    const response = new Promise<any>((_, fail) => (reject = fail));
+    const original = api.post.getMockImplementation()!;
+    api.post.mockImplementation(async (url, payload) =>
+      url === API_URLS.GENERATEMEDICALSUMMARY ? response : original(url, payload),
+    );
+    c.transcript = 'Dictado de prueba';
+    const pending = c.extract();
+    fixture.detectChanges();
+    expect(document.querySelector('.clinical-interpretation-screen')).not.toBeNull();
+    reject(new Error('Error de prueba'));
+    await pending;
+    fixture.detectChanges();
+    expect(document.querySelector('.clinical-interpretation-screen')).toBeNull();
+    expect(c.error()).toBe('Error de prueba');
   });
 });

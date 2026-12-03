@@ -1,3 +1,6 @@
+import { BirthDateInputComponent } from '../../shared/birth-date-input.component';
+import { PatientDraftDirective } from '../../patient-drafts/patient-draft.directive';
+import { PatientDraftRecoveryService } from '../../patient-drafts/patient-draft-recovery.service';
 import { MEXICO_OCCUPATIONS, MEXICO_RELIGIONS } from '../../shared/patient-catalogs-mexico';
 import { MEXICO_STATES } from '../../shared/mexico.constants';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -12,6 +15,7 @@ import { AppointmentContextService } from '../../appointments/appointment-contex
 import { PermissionDirective } from '../../auth/permission.directive';
 import {
   Component,
+  Input,
   EventEmitter,
   Output,
   signal,
@@ -71,17 +75,47 @@ import {
 @Component({
   selector: 'app-patient-identification',
   standalone: true,
-  imports: [PermissionDirective, CommonModule, ReactiveFormsModule, LucideAngularModule],
+  imports: [
+    BirthDateInputComponent,
+    PatientDraftDirective,
+    PermissionDirective,
+    CommonModule,
+    ReactiveFormsModule,
+    LucideAngularModule,
+  ],
   templateUrl: './patient-identification.component.html',
   styleUrl: './patient-identification.component.css',
 })
 export class PatientIdentificationComponent {
+  @Input() draftEnabled = true;
+  @Input() showSaveButton = true;
+  @Input() importData: any = null;
+
   readonly permissions = inject(PermissionService);
+  readonly draftRecovery = inject(PatientDraftRecoveryService);
+  @ViewChild(PatientDraftDirective) private patientDraft?: PatientDraftDirective;
+  get draftRequestId() {
+    return this.patientDraft?.requestId;
+  }
+  completeDraft() {
+    this.patientDraft?.complete();
+  }
   get sectionCount() {
     return this.permissions.can('records', 'write') ? this.subTabs.length : 1;
   }
   private readonly appointmentContext = inject(AppointmentContextService);
   ngOnInit() {
+    if (this.importData) {
+      // Preserve legible source values even when they are not an exact catalog label.
+      for (const field of this.personalSections.flatMap((section) => section.fields)) {
+        const value = this.importData[field.key];
+        if (field.options && typeof value === 'string' && value && !field.options.includes(value))
+          field.options = [...field.options, value];
+      }
+      this.patientForm.patchValue(this.importData);
+      return;
+    }
+
     const data = this.appointmentContext.identificationPrefill();
     if (data)
       this.patientForm.patchValue(

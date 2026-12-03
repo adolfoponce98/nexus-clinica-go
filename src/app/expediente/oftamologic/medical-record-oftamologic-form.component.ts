@@ -1,3 +1,6 @@
+import { BirthDateInputComponent } from '../../shared/birth-date-input.component';
+import { PatientDraftDirective } from '../../patient-drafts/patient-draft.directive';
+import { ViewChild } from '@angular/core';
 import { ClinicalCoreComponent, emptyClinicalCore } from '../../clinical/clinical-core.component';
 import { PermissionService } from '../../auth/permission.service';
 import { ClinicApiService } from '../../reporting/clinic-api.service';
@@ -24,6 +27,8 @@ import { AuthService } from '../../auth/auth.service';
   selector: 'app-oftalmologia',
   standalone: true,
   imports: [
+    BirthDateInputComponent,
+    PatientDraftDirective,
     ClinicalCoreComponent,
     PermissionDirective,
     CommonModule,
@@ -35,6 +40,7 @@ import { AuthService } from '../../auth/auth.service';
   templateUrl: 'medical-record-oftamologic-form.component.html',
 })
 export class OftalmologiaComponent {
+  @ViewChild(PatientDraftDirective) private patientDraft?: PatientDraftDirective;
   readonly permissions = inject(PermissionService);
   private api = inject(ClinicApiService);
   private context = inject(AppointmentContextService);
@@ -235,7 +241,7 @@ export class OftalmologiaComponent {
           .toLowerCase()
           .replace(/[\/\\]/g, '_'),
         idConsultorio: office,
-        requestId: this.registrationRequestId,
+        requestId: this.patientDraft?.requestId || this.registrationRequestId,
         especialidad: 'oftalmologia',
         generalIdentificationData: {
           nombreCompleto: value.nombreCompleto,
@@ -254,6 +260,7 @@ export class OftalmologiaComponent {
             }
           : {},
       });
+      this.patientDraft?.complete();
       this.savedRecord.set(result.numeroDeExpediente);
       const warning = await this.context.recordCreated(result, office);
       this.notice.set(

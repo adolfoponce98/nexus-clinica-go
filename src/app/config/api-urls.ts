@@ -6,6 +6,8 @@ const functionUrl = (name: string) =>
   `https://${name.toLowerCase()}${environment.functionsUrlSuffix}`;
 
 export const API_URLS = {
+  ADMIN_CLINICA_GO_SUBSCRIPTIONS: functionUrl('adminClinicaGoSubscriptions'),
+  UPDATE_DOCTOR_PROFILE: functionUrl('updateDoctorProfile'),
   SYNC_CLINIC_DATA: functionUrl('syncClinicData'),
   GET_GOOGLE_REVIEW_SETTINGS: functionUrl('getGoogleReviewSettings'),
   SAVE_GOOGLE_REVIEW_SETTINGS: functionUrl('saveGoogleReviewSettings'),

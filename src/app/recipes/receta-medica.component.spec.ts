@@ -1,3 +1,4 @@
+import { PatientImportDialogComponent } from './patient-import-dialog.component';
 import { TestBed } from '@angular/core/testing';
 import { MatDialog } from '@angular/material/dialog';
 import { Router } from '@angular/router';
@@ -46,6 +47,11 @@ describe('Nexus IA identity tools', () => {
     expect(open).toHaveBeenLastCalledWith(
       ClinicalAssetDialogComponent,
       expect.objectContaining({ data: { kind: 'logo' }, width: '1050px' }),
+    );
+    host.querySelector<HTMLElement>('[aria-labelledby="importar-expediente-title"]')!.click();
+    expect(open).toHaveBeenLastCalledWith(
+      PatientImportDialogComponent,
+      expect.objectContaining({ disableClose: true }),
     );
     expect(fixture.componentInstance.currentView()).toBe('listado');
   });

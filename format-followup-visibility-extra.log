@@ -1,0 +1,8 @@
+src/app/expediente/shared-followup/followup-visibility.ts 95ms
+src/app/expediente/shared-followup/specialty-fields.component.html 145ms
+src/app/expediente/shared-followup/specialty-fields.component.ts 43ms
+src/app/expediente/shared-followup/followup-field.component.ts 36ms
+src/app/expediente/shared-followup/followup-soap.component.html 29ms
+src/app/profile/tabs/medical-followup-view.css 47ms (unchanged)
+src/app/profile/tabs/medical-followup-view.html 58ms
+src/app/profile/tabs/medical-followup-view.ts 14ms

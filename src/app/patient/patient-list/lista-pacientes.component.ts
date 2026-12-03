@@ -1,3 +1,5 @@
+import { ContextHelpDirective } from '../../shared/context-help/context-help.directive';
+import { PatientDraftRecoveryService } from '../../patient-drafts/patient-draft-recovery.service';
 import { OfficeSyncService } from '../../auth/office-sync.service';
 import { DirectorySkeletonComponent } from '../../shared/directory-skeleton.component';
 import { CreationAccessService } from '../../planes/creation-access.service';
@@ -64,6 +66,7 @@ export interface Paciente {
   selector: 'app-lista-pacientes',
   standalone: true,
   imports: [
+    ContextHelpDirective,
     DirectorySkeletonComponent,
     PlanUsageComponent,
     RegistrationLinkComponent,
@@ -78,6 +81,7 @@ export interface Paciente {
 })
 export class ListaPacientesComponent implements OnInit {
   private readonly officeSync = inject(OfficeSyncService);
+  private readonly drafts = inject(PatientDraftRecoveryService);
   readonly billing = inject(BillingService);
   private readonly creationAccess = inject(CreationAccessService);
 
@@ -169,12 +173,14 @@ export class ListaPacientesComponent implements OnInit {
     this.branchSub?.unsubscribe();
   }
   ngOnInit() {
+    void this.drafts.offerList();
     this.syncPatients = this.authService.patientsUpdated$.subscribe(() =>
       this.pacientes.set(this.authService.getCachedPatients()),
     );
     this.branchSub = this.authService.branchChanged$.subscribe((id) => {
       this.pacientes.set([]);
       this.idConsultorio.set(id);
+      void this.drafts.offerList();
       void this.cargarPacientes(id);
     });
     const branch = this.authService.getSucursal(),

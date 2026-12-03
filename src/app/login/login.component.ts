@@ -231,7 +231,7 @@ export class LoginComponent {
                 ),
               )
             : jsonRes;
-          throw new Error(failure.error || 'Error en la conexión con el servidor de empleados.');
+          throw new Error(failure.error || 'Error en la conexión con el servidor de colaboradores.');
         }
 
         if (jsonRes.encryptedData) {
@@ -254,9 +254,9 @@ export class LoginComponent {
           throw new Error(jsonRes.error || 'Respuesta inválida del servidor.');
         }
       } catch (err: any) {
-        console.error('Error en login de empleados:', err);
+        console.error('Error en login de colaboradores:', err);
         this.errorMessage.set(
-          err.message || 'Credenciales de empleado incorrectas o error de servidor.',
+          err.message || 'Credenciales de colaborador incorrectas o error de servidor.',
         );
         this.showErrorModal.set(true);
       } finally {

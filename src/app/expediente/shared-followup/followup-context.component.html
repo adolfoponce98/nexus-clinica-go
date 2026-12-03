@@ -37,7 +37,7 @@
   </details>
 </div>
 <nav class="consultation-tabs" aria-label="Secciones de la consulta">
-  @for (tab of tabs; track tab.id) {
+  @for (tab of visibleTabs; track tab.id) {
     <button
       type="button"
       [attr.aria-current]="active === tab.id ? 'page' : null"

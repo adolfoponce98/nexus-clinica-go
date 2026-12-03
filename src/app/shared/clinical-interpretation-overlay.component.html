@@ -1,0 +1,45 @@
+<ng-template cdkPortal>
+  <section
+    class="clinical-interpretation-screen"
+    role="region"
+    aria-labelledby="clinical-interpretation-title"
+    aria-describedby="clinical-interpretation-copy"
+  >
+    <div class="liquid-scene" aria-hidden="true">
+      <i class="liquid blue"></i><i class="liquid teal"></i><i class="liquid indigo"></i>
+      <div class="dot-field"></div>
+    </div>
+    <div class="ambient-notes" aria-hidden="true">
+      @for (fragment of fragments; track fragment) {
+        <div class="note-fragment" [class]="'note-fragment note-' + fragment">
+          <lucide-icon
+            [img]="fragment === 1 ? icons.HeartPulse : icons.FileText"
+            [size]="19"
+          /><span></span><span></span><span></span>
+        </div>
+      }
+    </div>
+    <div class="interpretation-content">
+      <div class="content-heading">
+        <div class="liquid-emblem" aria-hidden="true">
+          <i class="emblem-orbit"></i><i class="emblem-orbit second"></i>
+          <span><lucide-icon [img]="icons.Sparkles" [size]="24" /></span>
+        </div>
+        <div>
+          <span class="eyebrow">NEXUS IA</span>
+          <h2 id="clinical-interpretation-title">Tu dictado toma forma</h2>
+        </div>
+      </div>
+      <p id="clinical-interpretation-copy">Estamos preparando tu resumen clínico.</p>
+      <div class="message-frame" role="status" aria-live="polite" aria-atomic="true">
+        @for (message of [messages[stage()]]; track message) {
+          <span class="rotating-message">{{ message }}</span>
+        }
+      </div>
+      <div class="progress-track" role="progressbar" aria-label="Interpretando resumen clínico">
+        <span></span>
+      </div>
+      <div class="processing-pill"><i></i>Interpretando resumen clínico</div>
+    </div>
+  </section>
+</ng-template>

@@ -1,0 +1,80 @@
+<div class="vitals-grid">
+  @if (visible('vitals.systolic') || visible('vitals.diastolic')) {
+    <section class="pressure" role="group" [attr.aria-labelledby]="id + '-pressure-label'">
+      <header>
+        <lucide-icon [img]="pressureIcon" [size]="17" /><strong [id]="id + '-pressure-label'"
+          >Presión arterial</strong
+        ><small>mmHg</small>
+      </header>
+      <div class="pressure-pair">
+        @if (visible('vitals.systolic')) {
+          <label [for]="id + '-systolic'"
+            >Sistólica<input
+              [id]="id + '-systolic'"
+              type="number"
+              inputmode="numeric"
+              min="20"
+              max="350"
+              step="1"
+              placeholder="120"
+              [ngModel]="value['systolic']"
+              (ngModelChange)="set('systolic', $event)"
+              (paste)="pastePressure($event)"
+              [ngModelOptions]="{ standalone: true }"
+              [disabled]="disabled"
+              aria-label="Presión sistólica en milímetros de mercurio"
+          /></label>
+        }
+        @if (visible('vitals.systolic') && visible('vitals.diastolic')) {
+          <span class="slash" aria-hidden="true">/</span>
+        }
+        @if (visible('vitals.diastolic')) {
+          <label [for]="id + '-diastolic'"
+            >Diastólica<input
+              [id]="id + '-diastolic'"
+              type="number"
+              inputmode="numeric"
+              min="10"
+              max="250"
+              step="1"
+              placeholder="80"
+              [ngModel]="value['diastolic']"
+              (ngModelChange)="set('diastolic', $event)"
+              (paste)="pastePressure($event)"
+              [ngModelOptions]="{ standalone: true }"
+              [disabled]="disabled"
+              aria-label="Presión diastólica en milímetros de mercurio"
+          /></label>
+        }
+      </div>
+      <p [id]="id + '-pressure-hint'">Puedes pegar una lectura como 120/80.</p>
+    </section>
+  }
+  @for (measure of measures; track measure.key) {
+    @if (visible('vitals.' + measure.key)) {
+      <label class="measure" [for]="id + '-' + measure.key"
+        ><span class="measure-label"
+          ><lucide-icon [img]="measure.icon" [size]="16" />{{ measure.label }}</span
+        ><span class="measure-control"
+          ><input
+            [id]="id + '-' + measure.key"
+            type="number"
+            [attr.inputmode]="measure.step === 1 ? 'numeric' : 'decimal'"
+            [min]="measure.min"
+            [max]="measure.max"
+            [step]="measure.step"
+            [placeholder]="measure.hint"
+            [ngModel]="value[measure.key]"
+            (ngModelChange)="set(measure.key, $event)"
+            (paste)="pasteMeasure($event, measure.key)"
+            [ngModelOptions]="{ standalone: true }"
+            [disabled]="disabled"
+          /><span class="unit" aria-hidden="true">{{ measure.unit }}</span></span
+        ></label
+      >
+    }
+  }
+</div>
+<p class="capture-hint">
+  Escribe solo los números; las unidades ya están indicadas. Todos los datos son opcionales.
+</p>

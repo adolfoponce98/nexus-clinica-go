@@ -1,0 +1,181 @@
+<section class="hours-editor">
+  <header>
+    <span class="hours-icon"><lucide-icon [img]="icons.Clock" [size]="21" /></span>
+    <div>
+      <h3>Horario de atención</h3>
+      <p>Define la atención y las pausas de comida de cada día.</p>
+    </div>
+  </header>
+  <button
+    type="button"
+    class="bulk-trigger"
+    (click)="bulkOpen = !bulkOpen"
+    [disabled]="disabled"
+    [attr.aria-expanded]="bulkOpen"
+    [attr.aria-controls]="id + '-bulk'"
+  >
+    <lucide-icon [img]="icons.Copy" [size]="17" /><span
+      >Aplicar un horario a varios días <small>(Opcional)</small></span
+    ><lucide-icon [img]="icons.ChevronDown" [size]="16" [class.rotated]="bulkOpen" />
+  </button>
+  @if (bulkOpen) {
+    <fieldset class="bulk-panel" [id]="id + '-bulk'" [disabled]="disabled">
+      <legend>Horario común</legend>
+      <div class="time-grid">
+        <label
+          >Apertura<app-office-time-input
+            [value]="opening"
+            (valueChange)="opening = $event"
+            [disabled]="disabled"
+            label="Apertura del horario común" /></label
+        ><label
+          >Cierre<app-office-time-input
+            [value]="closing"
+            (valueChange)="closing = $event"
+            [allowMidnight]="true"
+            [disabled]="disabled"
+            label="Cierre del horario común"
+        /></label>
+      </div>
+      <label class="lunch-toggle"
+        ><lucide-icon [img]="icons.Utensils" [size]="17" /><span>Incluir pausa de comida</span
+        ><input type="checkbox" [(ngModel)]="hasLunch"
+      /></label>
+      @if (hasLunch) {
+        <div class="time-grid">
+          <label
+            >Inicio de comida<app-office-time-input
+              [value]="lunchStart"
+              (valueChange)="lunchStart = $event"
+              [disabled]="disabled"
+              label="Inicio de comida del horario común" /></label
+          ><label
+            >Fin de comida<app-office-time-input
+              [value]="lunchEnd"
+              (valueChange)="lunchEnd = $event"
+              [disabled]="disabled"
+              label="Fin de comida del horario común"
+          /></label>
+        </div>
+      }
+      <div class="bulk-days-heading">
+        <strong>Aplicar a</strong><button type="button" (click)="selectWeekdays()">Lun a vie</button
+        ><button type="button" (click)="selectWeekdays(true)">Toda la semana</button>
+      </div>
+      <div class="weekdays">
+        @for (day of days; track day.id) {
+          <label [class.selected]="selected.includes(day.id)"
+            ><input
+              type="checkbox"
+              [checked]="selected.includes(day.id)"
+              (change)="toggleBulkDay(day.id, $any($event.target).checked)"
+            />{{ day.name }}</label
+          >
+        }
+      </div>
+      @if (bulkError) {
+        <p class="error" role="alert">{{ bulkError }}</p>
+      }
+      <button type="button" class="apply-button" (click)="applyBulk()">
+        <lucide-icon [img]="icons.Copy" [size]="15" />Aplicar a los días seleccionados
+      </button>
+    </fieldset>
+  }
+  @if (notice) {
+    <p class="notice" role="status">{{ notice }}</p>
+  }
+  <div class="daily-list">
+    @for (label of days; track label.id) {
+      @let entry = day(label.id);
+      <section
+        class="day-row"
+        [class.closed]="entry.closed"
+        [attr.aria-labelledby]="id + '-day-' + label.id"
+      >
+        <div class="day-heading">
+          <span class="day-icon"><lucide-icon [img]="icons.CalendarDays" [size]="17" /></span
+          ><strong [id]="id + '-day-' + label.id">{{ label.name }}</strong
+          ><label class="day-switch"
+            ><small>{{ entry.closed ? 'Cerrado' : 'Atiende' }}</small
+            ><input
+              type="checkbox"
+              role="switch"
+              [checked]="!entry.closed"
+              (change)="toggleDay(label.id, $any($event.target).checked)"
+              [disabled]="disabled"
+              [attr.aria-label]="'Atender el ' + label.name"
+          /></label>
+        </div>
+        @if (!entry.closed) {
+          <div class="day-schedule">
+            @for (period of entry.periods; track $index; let index = $index) {
+              <div class="period-row">
+                <span class="period-name">{{
+                  entry.periods.length === 1
+                    ? 'Atención'
+                    : entry.periods.length === 2
+                      ? index === 0
+                        ? 'Antes de comida'
+                        : 'Después de comida'
+                      : 'Turno ' + (index + 1)
+                }}</span
+                ><label
+                  >Apertura<app-office-time-input
+                    [value]="period.start"
+                    (valueChange)="setTime(label.id, index, 'start', $event)"
+                    [disabled]="disabled"
+                    [label]="label.name + ' · Apertura ' + (index + 1)" /></label
+                ><span class="separator" aria-hidden="true">—</span
+                ><label
+                  >Cierre<app-office-time-input
+                    [value]="period.end"
+                    (valueChange)="setTime(label.id, index, 'end', $event)"
+                    [allowMidnight]="true"
+                    [disabled]="disabled"
+                    [label]="label.name + ' · Cierre ' + (index + 1)"
+                /></label>
+                @if (entry.periods.length > 1) {
+                  <button
+                    type="button"
+                    class="remove-button"
+                    (click)="removePeriod(label.id, index)"
+                    [disabled]="disabled"
+                    [attr.aria-label]="
+                      entry.periods.length === 2
+                        ? 'Quitar pausa de comida del ' + label.name
+                        : 'Quitar turno ' + (index + 1) + ' del ' + label.name
+                    "
+                  >
+                    <lucide-icon [img]="icons.X" [size]="15" />
+                  </button>
+                }
+              </div>
+            }
+            @if (entry.periods.length === 1) {
+              <button
+                type="button"
+                class="add-break"
+                (click)="addBreak(label.id)"
+                [disabled]="disabled"
+              >
+                <lucide-icon [img]="icons.Utensils" [size]="14" />Agregar pausa de comida
+              </button>
+            }
+            @if (dayError(label.id)) {
+              <p class="error" role="alert">{{ dayError(label.id) }}</p>
+            }
+          </div>
+        } @else {
+          <small class="closed-note">Sin citas este día</small>
+        }
+      </section>
+    }
+  </div>
+  @if (!openedCount) {
+    <p class="error" role="alert">{{ error }}</p>
+  }
+  <p class="hours-summary">
+    {{ openedCount }} días de atención · El calendario respetará los horarios de cada día y las
+    pausas registradas.
+  </p>
+</section>

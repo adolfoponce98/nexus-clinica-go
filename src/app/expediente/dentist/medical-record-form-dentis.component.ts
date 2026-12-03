@@ -173,7 +173,7 @@ export class MedicalRecordFormDentistComponent {
     const rawPayload = {
       idDoctor: idDoctor,
       idConsultorio: this.idConsultorio,
-      requestId: this.registrationRequestId,
+      requestId: this.identification?.draftRequestId || this.registrationRequestId,
       clinicalCore: formValues.clinicalCore,
       especialidad: 'odontologia',
       fichaDeIdentificacion: {
@@ -228,6 +228,7 @@ export class MedicalRecordFormDentistComponent {
             );
             if (!result.success)
               throw new Error(result.error || 'No se pudo registrar el expediente.');
+            this.identification?.completeDraft();
             this.savedRecordNumber.set(result.numeroDeExpediente || '');
             const warning = await this.appointmentContext.recordCreated(result, this.idConsultorio);
             this.successMessage.set(
@@ -279,7 +280,7 @@ export class MedicalRecordFormDentistComponent {
     const rawPayload = {
       idDoctor: idDoctor,
       idConsultorio: this.idConsultorio,
-      requestId: this.registrationRequestId,
+      requestId: this.identification?.draftRequestId || this.registrationRequestId,
       clinicalCore: formData.clinicalCore,
       especialidad: 'odontologia',
       generalIdentificationData: {
@@ -344,6 +345,7 @@ export class MedicalRecordFormDentistComponent {
             );
             if (!result.success)
               throw new Error(result.error || 'No se pudo registrar el expediente.');
+            this.identification?.completeDraft();
             this.savedRecordNumber.set(result.numeroDeExpediente || '');
             const warning = await this.appointmentContext.recordCreated(result, this.idConsultorio);
             this.successMessage.set(

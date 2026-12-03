@@ -34,7 +34,7 @@
         <div class="flex items-center gap-2">
           <span
             class="px-2.5 py-0.5 bg-emerald-500/10 text-emerald-500 border border-emerald-500/20 rounded-full text-[10px] font-black uppercase tracking-wider"
-            >Historial Clínico Activo</span
+            >Historial clínico Activo</span
           >
           <span class="text-xs" style="color: var(--text-muted)"
             >Expediente: {{ visibleRecordNumber() }}</span
@@ -66,6 +66,13 @@
         </button>
         <button
           (click)="openNewRecordModal()"
+          appPermission="followUps:write"
+          [appContextHelp]="{
+            id: 'new-consultation',
+            title: 'Inicia una nueva consulta',
+            description:
+              'Haz clic aquí para registrar la atención de este paciente, dictar la nota clínica y adjuntar documentos.',
+          }"
           class="flex items-center gap-2 px-5 py-3 rounded-2xl text-xs font-black bg-brand-gradient hover:bg-brand-gradient-hover text-white shadow-lg shadow-blue-600/20 transition-all cursor-pointer"
         >
           <lucide-icon [img]="icons.FilePlus" class="w-4 h-4"></lucide-icon>
@@ -127,7 +134,7 @@
               class="text-[10px] font-bold uppercase tracking-wider"
               style="color: var(--text-muted)"
             >
-              Correo Electrónico
+              Correo electrónico
             </p>
             @if (isEditingContact()) {
               <input

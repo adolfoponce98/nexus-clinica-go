@@ -26,20 +26,51 @@ export class ClinicApiService {
         body: JSON.stringify({ encryptedData }),
       }),
     );
-    if (!response.ok)
-      throw new Error(
-        'No se pudo completar la solicitud. Comprueba tu conexión y que los servicios estén desplegados.',
-      );
-    const envelope = await response.json();
-    const data = JSON.parse(
-      CryptoJS.AES.decrypt(envelope.encryptedData, SECURITY_CONFIG.ENCRYPTION_KEY).toString(
-        CryptoJS.enc.Utf8,
-      ),
-    );
-    if (!data.success)
-      throw Object.assign(new Error(data.error || 'No se pudo completar la operación'), {
+    let envelope: any;
+    try {
+      envelope = await response.json();
+    } catch {
+      envelope = null;
+    }
+    let data: any;
+    if (typeof envelope?.encryptedData === 'string') {
+      try {
+        data = JSON.parse(
+          CryptoJS.AES.decrypt(envelope.encryptedData, SECURITY_CONFIG.ENCRYPTION_KEY).toString(
+            CryptoJS.enc.Utf8,
+          ),
+        );
+      } catch {
+        /* Use the HTTP status when the body is not a valid encrypted response. */
+      }
+    }
+    if (!response.ok || !data?.success) {
+      const fallback =
+        response.status === 404
+          ? 'El servicio solicitado no está desplegado en este ambiente (HTTP 404).'
+          : [502, 503, 504].includes(response.status)
+            ? 'El servicio está temporalmente no disponible. Intenta nuevamente en unos minutos (HTTP ' +
+              response.status +
+              ').'
+            : response.status === 429
+              ? 'Se alcanzó el límite de solicitudes. Intenta nuevamente más tarde (HTTP 429).'
+              : response.status === 403
+                ? 'No tienes permiso para realizar esta operación (HTTP 403).'
+                : response.ok
+                  ? 'El servicio devolvió una respuesta inválida. Intenta nuevamente.'
+                  : 'No se pudo completar la solicitud (HTTP ' + response.status + ').';
+      const message =
+        typeof data?.error === 'string' && data.error.trim()
+          ? data.error
+          : typeof envelope?.error === 'string' && envelope.error.trim()
+            ? envelope.error
+            : fallback;
+      throw Object.assign(new Error(message), {
         name: 'ClinicApiResponseError',
+        status: response.status,
+        code: data?.code,
       });
+    }
     return data;
   }
   branchId(): string {

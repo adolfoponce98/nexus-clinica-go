@@ -1,3 +1,4 @@
+import { OfficeRequirementService } from './auth/office-requirement.service';
 import { ChangePasswordComponent } from './clinical/change-password.component';
 import { OfficeSyncService } from './auth/office-sync.service';
 import { ConnectedDevicesComponent } from './profile/tabs/connected-devices.component';
@@ -44,7 +45,7 @@ export const authGuard: CanActivateFn = async (_route, state) => {
   return (await authService.ensureSession()) ? true : router.createUrlTree(['/login']);
 };
 
-// Protege el login (Si ya estÃ¡s logueado, no te deja volver al login)
+// Protege el login (Si ya estás logueado, no te deja volver al login)
 export const guestGuard: CanActivateFn = async () => {
   const authService = inject(AuthService);
   const router = inject(Router);
@@ -55,17 +56,36 @@ export const permissionGuard: CanActivateChildFn = async (_route, state) => {
   const permissions = inject(PermissionService),
     router = inject(Router),
     sync = inject(OfficeSyncService),
-    auth = inject(AuthService);
+    auth = inject(AuthService),
+    officeRequirement = inject(OfficeRequirementService);
   if (!permissions.routeAllowed(state.url)) return router.createUrlTree([permissions.firstRoute()]);
   // These views render skeletons and resolve office context before requesting their data.
   const path = state.url.split(/[?#]/)[0];
-  if (path !== '/home' && path !== '/calendario') await sync.ensureOfficeContext().catch(() => {});
+  const missingOfficeDestination = () =>
+    router.navigated
+      ? false
+      : router.createUrlTree([
+          [
+            '/home',
+            '/pacientes',
+            '/consultorios',
+            '/services',
+            '/employes',
+            '/profile',
+            '/planes',
+          ].find((route) => permissions.routeAllowed(route)) || '/sin-acceso',
+        ]);
+  if (path !== '/home' && path !== '/calendario') {
+    await sync.ensureOfficeContext().catch(() => {});
+    if (path === '/expediente/nuevo' && !officeRequirement.requireOffice())
+      return missingOfficeDestination();
+  }
   return auth.isLoggedIn() ? true : router.createUrlTree(['/login']);
 };
 @Component({
   standalone: true,
   template:
-    '<main class="p-8"><h1 class="text-xl font-bold">Sin acceso autorizado</h1><p>Solicita al administrador los permisos necesarios para continuar.</p><button (click)="logout()" class="border rounded-xl px-4 py-2 mt-4">Cerrar sesiÃ³n</button></main>',
+    '<main class="p-8"><h1 class="text-xl font-bold">Sin acceso autorizado</h1><p>Solicita al administrador los permisos necesarios para continuar.</p><button (click)="logout()" class="border rounded-xl px-4 py-2 mt-4">Cerrar sesión</button></main>',
 })
 export class NoAccessComponent {
   private readonly auth = inject(AuthService);
@@ -103,12 +123,12 @@ export const routes: Routes = [
       ),
   },
   { path: 'cambiar-contrasena', component: ChangePasswordComponent, canActivate: [authGuard] },
-  // Ruta pÃºblica (Sin sidebar)
+  // Ruta pública (Sin sidebar)
   { path: 'sin-acceso', component: NoAccessComponent },
   {
     path: 'login',
     component: LoginComponent,
-    canActivate: [guestGuard], // Solo entra si NO hay sesiÃ³n
+    canActivate: [guestGuard], // Solo entra si NO hay sesión
   },
   { path: 'register', component: DoctorRegisterComponent },
 
@@ -117,8 +137,15 @@ export const routes: Routes = [
     path: '',
     component: MainLayoutComponent,
     canActivate: [authGuard],
-    canActivateChild: [permissionGuard], // Solo entra si HAY sesiÃ³n
+    canActivateChild: [permissionGuard], // Solo entra si HAY sesión
     children: [
+      {
+        path: 'adminClinicaGoSuscriptions',
+        loadComponent: () =>
+          import('./admin-subscriptions/admin-subscriptions.component').then(
+            (m) => m.AdminSubscriptionsComponent,
+          ),
+      },
       { path: 'home', component: HomeComponent },
       {
         path: 'notificaciones',
@@ -172,6 +199,6 @@ export const routes: Routes = [
     ],
   },
 
-  // Ruta comodÃ­n para redirigir URLs invÃ¡lidas
+  // Ruta comodín para redirigir URLs inválidas
   { path: '**', redirectTo: 'login' },
 ];

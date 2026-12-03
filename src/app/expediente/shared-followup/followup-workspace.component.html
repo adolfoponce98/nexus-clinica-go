@@ -55,6 +55,8 @@
       [criticalHistory]="criticalHistory"
       [history]="initialHistory"
       [(active)]="activeTab"
+      [showVitals]="visibility.tabs.clinical"
+      [showSpecialty]="visibility.tabs.specialty"
     />
     @if (note?.specialtySchemaVersion && note.specialtySchemaVersion !== 1) {
       <div class="feedback error">
@@ -67,54 +69,60 @@
       [style.grid-template-columns]="activeTab === 'consultation' ? null : 'minmax(0,1fr)'"
     >
       <section class="clinical-form">
-        <div id="followup-clinical" [hidden]="activeTab !== 'clinical'">
-          <app-followup-soap
-            section="vitals"
-            [data]="core"
-            [disabled]="disabled"
-            [optionalVitals]="true"
-            (changed)="changed()"
-          />
-        </div>
-        <div id="followup-specialty" [hidden]="activeTab !== 'specialty'">
-          <div class="block-label">
-            <div>
-              <h2>Valoración de {{ schema.name }}</h2>
-              <p>Campos opcionales y herramientas de la especialidad.</p>
-            </div>
-          </div>
-          @if (extensionTemplate) {
-            <ng-container
-              [ngTemplateOutlet]="extensionTemplate"
-              [ngTemplateOutletContext]="{
-                code: code,
-                data: specialtyData,
-                core: core,
-                patient: patient,
-                disabled: disabled,
-                workspace: this,
-              }"
-            />
-          } @else {
-            <app-specialty-fields
-              mode="fields"
-              [code]="code"
-              [value]="specialtyData"
-              [core]="core"
-              [patient]="patient"
-              [attachments]="pastPhotos.concat(attachments())"
+        @if (visibility.tabs.clinical) {
+          <div id="followup-clinical" [hidden]="activeTab !== 'clinical'">
+            <app-followup-soap
+              section="vitals"
+              [visibility]="visibility"
+              [data]="core"
               [disabled]="disabled"
-              [at]="note?.createdAt || ''"
-              [privateNotes]="privateNotes"
-              [canSeePrivate]="canSeePrivate"
-              [privateNotesAvailable]="privateNotesLoaded"
-              [privateNotesBusy]="privateBusy()"
-              (retryPrivateNotes)="loadPrivateNotes()"
-              (privateNotesChange)="privateNotes = $event; changed()"
+              [optionalVitals]="true"
               (changed)="changed()"
             />
-          }
-        </div>
+          </div>
+        }
+        @if (visibility.tabs.specialty) {
+          <div id="followup-specialty" [hidden]="activeTab !== 'specialty'">
+            <div class="block-label">
+              <div>
+                <h2>Valoración de {{ schema.name }}</h2>
+                <p>Campos opcionales y herramientas de la especialidad.</p>
+              </div>
+            </div>
+            @if (extensionTemplate) {
+              <ng-container
+                [ngTemplateOutlet]="extensionTemplate"
+                [ngTemplateOutletContext]="{
+                  code: code,
+                  data: specialtyData,
+                  core: core,
+                  patient: patient,
+                  disabled: disabled,
+                  workspace: this,
+                }"
+              />
+            } @else {
+              <app-specialty-fields
+                [visibility]="visibility"
+                mode="fields"
+                [code]="code"
+                [value]="specialtyData"
+                [core]="core"
+                [patient]="patient"
+                [attachments]="pastPhotos.concat(attachments())"
+                [disabled]="disabled"
+                [at]="note?.createdAt || ''"
+                [privateNotes]="privateNotes"
+                [canSeePrivate]="canSeePrivate"
+                [privateNotesAvailable]="privateNotesLoaded"
+                [privateNotesBusy]="privateBusy()"
+                (retryPrivateNotes)="loadPrivateNotes()"
+                (privateNotesChange)="privateNotes = $event; changed()"
+                (changed)="changed()"
+              />
+            }
+          </div>
+        }
         <div id="followup-consultation" [hidden]="activeTab !== 'consultation'">
           <section class="summary-section">
             <div class="section-header">
@@ -136,104 +144,111 @@
           </section>
           <app-followup-soap
             section="consultation"
+            [visibility]="visibility"
             [data]="core"
             [disabled]="disabled"
             (changed)="changed()"
           />
-          <section class="attachments-section">
-            <div class="section-header">
-              <span class="section-icon"><lucide-icon [img]="icons.Paperclip" /></span>
-              <div>
-                <h3>
-                  Archivos adjuntos <span class="attachment-count">{{ attachments().length }}</span>
-                </h3>
-                <p>Imágenes, documentos y recetas de esta consulta.</p>
+          @if (visible('attachments')) {
+            <section class="attachments-section">
+              <div class="section-header">
+                <span class="section-icon"><lucide-icon [img]="icons.Paperclip" /></span>
+                <div>
+                  <h3>
+                    Archivos adjuntos
+                    <span class="attachment-count">{{ attachments().length }}</span>
+                  </h3>
+                  <p>Imágenes, documentos y recetas de esta consulta.</p>
+                </div>
               </div>
-            </div>
-            <input
-              #files
-              type="file"
-              multiple
-              (change)="filesSelected($event)"
-              [disabled]="disabled"
-              hidden
-            />
-            @if (!readOnly) {
-              <div class="attachment-actions">
-                <button
-                  type="button"
-                  class="secondary"
-                  (click)="files.click()"
-                  [disabled]="disabled"
-                >
-                  <lucide-icon [img]="icons.Upload" class="w-4 h-4" />Adjuntar archivos</button
-                ><button
-                  type="button"
-                  class="secondary"
-                  (click)="openPrescription()"
-                  [disabled]="disabled || !permissions.can('prescriptions', 'write')"
-                >
-                  <lucide-icon [img]="icons.FileText" class="w-4 h-4" />Expedir receta
-                </button>
-              </div>
-            }
-            <div class="attachment-grid">
-              @for (file of attachments(); track file.id) {
-                <article class="attachment-card">
-                  @if (file.type === 'image' && file.url && !file.previewUnavailable) {
-                    <img
-                      [src]="file.previewOriginal ? file.url : file.smallUrl || file.url"
-                      [alt]="file.name"
-                      (error)="attachmentPreviewFailed(file.id)"
-                    />
-                  } @else {
-                    <span class="attachment-icon"
-                      ><lucide-icon [img]="file.type === 'image' ? icons.Image : icons.FileText"
-                    /></span>
-                  }
-                  <div>
-                    <strong>{{ file.name }}</strong
-                    ><small>{{
-                      file.uploading
-                        ? 'Subiendo · ' + file.progress + ' %'
-                        : file.error
-                          ? 'No se pudo cargar'
-                          : 'Archivo adjunto'
-                    }}</small>
-                    @if (file.uploading) {
-                      <progress [value]="file.progress" max="100"></progress>
-                    }
-                  </div>
-                  @if (file.url && !file.uploading) {
-                    <a
-                      [href]="file.url"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      class="icon-button"
-                      [attr.aria-label]="'Abrir ' + file.name"
-                      ><lucide-icon [img]="icons.Download" class="w-4 h-4"
-                    /></a>
-                  }
-                  @if (!disabled && !file.uploading) {
-                    <button
-                      type="button"
-                      class="icon-button remove"
-                      (click)="removeFile(file.id)"
-                      [attr.aria-label]="'Retirar ' + file.name"
-                    >
-                      <lucide-icon [img]="icons.X" class="w-4 h-4" />
-                    </button>
-                  }
-                </article>
-              } @empty {
-                <div class="empty-attachments">
-                  Aún no se han adjuntado archivos a esta consulta.
+              <input
+                #files
+                type="file"
+                multiple
+                (change)="filesSelected($event)"
+                [disabled]="disabled"
+                hidden
+              />
+              @if (!readOnly) {
+                <div class="attachment-actions">
+                  <button
+                    type="button"
+                    class="secondary"
+                    (click)="files.click()"
+                    [disabled]="disabled"
+                  >
+                    <lucide-icon [img]="icons.Upload" class="w-4 h-4" />Adjuntar archivos</button
+                  ><button
+                    type="button"
+                    class="secondary"
+                    (click)="openPrescription()"
+                    [disabled]="disabled || !permissions.can('prescriptions', 'write')"
+                  >
+                    <lucide-icon [img]="icons.FileText" class="w-4 h-4" />Expedir receta
+                  </button>
                 </div>
               }
-            </div>
-          </section>
-
+              <div class="attachment-grid">
+                @for (file of attachments(); track file.id) {
+                  <article class="attachment-card">
+                    @if (file.type === 'image' && file.url && !file.previewUnavailable) {
+                      <img
+                        [src]="file.previewOriginal ? file.url : file.smallUrl || file.url"
+                        [alt]="file.name"
+                        loading="lazy"
+                        decoding="async"
+                        (error)="attachmentPreviewFailed(file.id)"
+                      />
+                    } @else {
+                      <span class="attachment-icon"
+                        ><lucide-icon [img]="file.type === 'image' ? icons.Image : icons.FileText"
+                      /></span>
+                    }
+                    <div>
+                      <strong>{{ file.name }}</strong
+                      ><small>{{
+                        file.uploading
+                          ? 'Subiendo · ' + file.progress + ' %'
+                          : file.error
+                            ? 'No se pudo cargar'
+                            : file.assetAccessError || 'Archivo adjunto'
+                      }}</small>
+                      @if (file.uploading) {
+                        <progress [value]="file.progress" max="100"></progress>
+                      }
+                    </div>
+                    @if (file.url && !file.uploading) {
+                      <a
+                        [href]="file.url"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="icon-button"
+                        [attr.aria-label]="'Abrir ' + file.name"
+                        ><lucide-icon [img]="icons.Download" class="w-4 h-4"
+                      /></a>
+                    }
+                    @if (!disabled && !file.uploading) {
+                      <button
+                        type="button"
+                        class="icon-button remove"
+                        (click)="removeFile(file.id)"
+                        [attr.aria-label]="'Retirar ' + file.name"
+                      >
+                        <lucide-icon [img]="icons.X" class="w-4 h-4" />
+                      </button>
+                    }
+                  </article>
+                } @empty {
+                  <app-attachments-empty
+                    [canAdd]="!readOnly && !disabled"
+                    (addFiles)="files.click()"
+                  />
+                }
+              </div>
+            </section>
+          }
           <app-specialty-fields
+            [visibility]="visibility"
             mode="map"
             [code]="code"
             [value]="specialtyData"
@@ -277,7 +292,7 @@
         />
       </section>
       <aside class="followup-tools" [style.display]="activeTab === 'consultation' ? null : 'none'">
-        @if (!readOnly) {
+        @if (!readOnly && visible('dictation')) {
           <section class="dictation-card">
             <div class="section-header">
               <span class="section-icon violet"><lucide-icon [img]="icons.Mic" /></span>
@@ -304,6 +319,12 @@
                   type="button"
                   class="primary"
                   (click)="startSpeech()"
+                  [appContextHelp]="{
+                    id: 'consultation-dictation',
+                    title: 'Dicta tu nota clínica',
+                    description:
+                      'Haz clic aquí para comenzar a grabar. Al terminar podrás revisar la transcripción y generar el resumen clínico.',
+                  }"
                   [disabled]="disabled || aiBusy()"
                 >
                   <lucide-icon [img]="icons.Mic" class="w-4 h-4" />Dictar nota
@@ -392,30 +413,32 @@
             </section>
           }
         }
-        <section class="model-card">
-          <div class="section-header">
-            <span class="section-icon"><lucide-icon [img]="icons.Box" /></span>
-            <div>
-              <h3>Infografía 3D</h3>
-              <p>Apoyo visual durante la consulta.</p>
+        @if (visible('model3D')) {
+          <section class="model-card">
+            <div class="section-header">
+              <span class="section-icon"><lucide-icon [img]="icons.Box" /></span>
+              <div>
+                <h3>Infografía 3D</h3>
+                <p>Apoyo visual durante la consulta.</p>
+              </div>
             </div>
-          </div>
-          <div class="model-preview">
-            <img [src]="activeModel.thumbnail" alt="Modelo anatómico de apoyo" />
-          </div>
-          <select
-            [ngModel]="selectedModel()"
-            (ngModelChange)="selectedModel.set($event)"
-            [ngModelOptions]="{ standalone: true }"
-            aria-label="Modelo anatómico"
-          >
-            @for (m of models; track m.id) {
-              <option [value]="m.id">{{ m.name }}</option>
-            }</select
-          ><button type="button" class="secondary full-width" (click)="open3D()">
-            <lucide-icon [img]="icons.Box" class="w-4 h-4" />Explorar modelo 3D
-          </button>
-        </section>
+            <div class="model-preview">
+              <img [src]="activeModel.thumbnail" alt="Modelo anatómico de apoyo" />
+            </div>
+            <select
+              [ngModel]="selectedModel()"
+              (ngModelChange)="selectedModel.set($event)"
+              [ngModelOptions]="{ standalone: true }"
+              aria-label="Modelo anatómico"
+            >
+              @for (m of models; track m.id) {
+                <option [value]="m.id">{{ m.name }}</option>
+              }</select
+            ><button type="button" class="secondary full-width" (click)="open3D()">
+              <lucide-icon [img]="icons.Box" class="w-4 h-4" />Explorar modelo 3D
+            </button>
+          </section>
+        }
       </aside>
     </div>
     @if (!readOnly) {
@@ -439,27 +462,37 @@
                 : 'Guardar consulta'
           }}
         </button>
-        <button
-          type="button"
-          class="floating-rx"
-          (click)="openPrescription()"
-          [disabled]="disabled || !permissions.can('prescriptions', 'write')"
-        >
-          <lucide-icon [img]="icons.FileText" class="w-4 h-4" />Expedir receta
-        </button>
-        @if (!recording()) {
+        @if (visible('attachments')) {
           <button
             type="button"
-            class="floating-voice"
-            (click)="startSpeech()"
-            [disabled]="disabled || aiBusy()"
+            class="floating-rx"
+            (click)="openPrescription()"
+            [disabled]="disabled || !permissions.can('prescriptions', 'write')"
           >
-            <lucide-icon [img]="icons.Mic" class="w-4 h-4" />Dictar nota
+            <lucide-icon [img]="icons.FileText" class="w-4 h-4" />Expedir receta
           </button>
-        } @else {
-          <button type="button" class="floating-voice" (click)="stopSpeech()">
-            <lucide-icon [img]="icons.Square" class="w-4 h-4" />Detener · {{ speechTime }}
-          </button>
+        }
+        @if (visible('dictation')) {
+          @if (!recording()) {
+            <button
+              type="button"
+              class="floating-voice"
+              (click)="startSpeech()"
+              [appContextHelp]="{
+                id: 'consultation-dictation',
+                title: 'Dicta tu nota clínica',
+                description:
+                  'Haz clic aquí para comenzar a grabar. Al terminar podrás revisar la transcripción y generar el resumen clínico.',
+              }"
+              [disabled]="disabled || aiBusy()"
+            >
+              <lucide-icon [img]="icons.Mic" class="w-4 h-4" />Dictar nota
+            </button>
+          } @else {
+            <button type="button" class="floating-voice" (click)="stopSpeech()">
+              <lucide-icon [img]="icons.Square" class="w-4 h-4" />Detener · {{ speechTime }}
+            </button>
+          }
         }
       </div>
     }
@@ -480,3 +513,7 @@
     }
   }
 </main>
+
+@if (aiBusy()) {
+  <app-clinical-interpretation-overlay />
+}

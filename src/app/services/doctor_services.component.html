@@ -121,11 +121,11 @@
                   >
                     <span class="flex items-center gap-1 font-bold text-emerald-400">
                       <lucide-icon [img]="icons.DollarSign" class="w-3.5 h-3.5"></lucide-icon>
-                      Base: ${{ servicio.precioBase | number: '1.2-2' }}
+                      Base: {{ prices.format(servicio.precioBase) }}
                     </span>
                     @if (servicio.aplicaIva) {
                       <span class="text-xs font-black" style="color: var(--text-main)">
-                        | Total con IVA: ${{ servicio.precioFinal | number: '1.2-2' }}
+                        | Total con IVA: {{ prices.format(servicio.precioFinal) }}
                       </span>
                     }
                   </div>
@@ -225,37 +225,49 @@
           />
         </div>
 
-        <!-- Precio y IVA -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-          <div class="space-y-1">
-            <label class="text-[11px] font-bold text-[var(--text-muted)] uppercase"
-              >Costo / Precio Base ($)</label
-            >
-            <input
-              type="number"
-              formControlName="precioBase"
-              min="0"
-              placeholder="0.00"
-              class="w-full bg-[var(--bg-primary)] border border-[var(--border-color)] rounded-2xl px-3.5 py-2.5 text-xs text-[var(--text-main)] outline-none focus:border-blue-500"
-              appPermission="services:write"
-            />
-          </div>
-
-          <div class="space-y-1 flex flex-col justify-end">
-            <label
-              class="flex items-center gap-2 cursor-pointer bg-[var(--bg-primary)] border border-[var(--border-color)] rounded-2xl px-3.5 py-2.5"
-            >
+        @if (prices.visible()) {
+          <!-- Precio y IVA -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div class="space-y-1">
+              <label class="text-[11px] font-bold text-[var(--text-muted)] uppercase"
+                >Costo / Precio Base ($)</label
+              >
               <input
-                type="checkbox"
-                formControlName="aplicaIva"
-                class="w-4 h-4 accent-blue-600 rounded"
+                type="number"
+                formControlName="precioBase"
+                min="0"
+                placeholder="0.00"
+                class="w-full bg-[var(--bg-primary)] border border-[var(--border-color)] rounded-2xl px-3.5 py-2.5 text-xs text-[var(--text-main)] outline-none focus:border-blue-500"
                 appPermission="services:write"
               />
-              <span class="text-xs font-bold text-[var(--text-main)]">¿Aplica IVA (16%)?</span>
-            </label>
-          </div>
-        </div>
+            </div>
 
+            <div class="space-y-1 flex flex-col justify-end">
+              <label
+                class="flex items-center gap-2 cursor-pointer bg-[var(--bg-primary)] border border-[var(--border-color)] rounded-2xl px-3.5 py-2.5"
+              >
+                <input
+                  type="checkbox"
+                  formControlName="aplicaIva"
+                  class="w-4 h-4 accent-blue-600 rounded"
+                  appPermission="services:write"
+                />
+                <span class="text-xs font-bold text-[var(--text-main)]">¿Aplica IVA (16%)?</span>
+              </label>
+            </div>
+          </div>
+        } @else {
+          <div class="p-4 rounded-2xl border border-[var(--border-color)] bg-[var(--bg-primary)]">
+            <strong>Precio: ***</strong>
+            <p class="text-xs text-[var(--text-muted)] mt-1">
+              {{
+                prices.isOwner()
+                  ? 'Los montos están ocultos. Puedes mostrarlos en Configuración → Consultorios.'
+                  : 'El precio solo está disponible para el propietario.'
+              }}
+            </p>
+          </div>
+        }
         <!-- RECURRENCIA / RECORDATORIOS DE PRÓXIMA VISITA (Opcional) -->
         <div class="space-y-2 pt-1 border-t" style="border-color: var(--border-color)">
           <label

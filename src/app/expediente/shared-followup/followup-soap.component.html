@@ -1,4 +1,4 @@
-@if (section === 'consultation') {
+@if (section === 'consultation' && (visible('chiefComplaint') || visible('evolution'))) {
   <section class="clinical-section">
     <div class="section-title">
       <span class="letter"
@@ -11,12 +11,14 @@
     </div>
     <div class="fields-grid">
       @for (f of common; track f.key) {
-        <app-followup-input
-          [field]="f"
-          [value]="data[f.key]"
-          (valueChange)="data[f.key] = $event; changed.emit()"
-          [disabled]="disabled"
-        />
+        @if (visible(f.key)) {
+          <app-followup-input
+            [field]="f"
+            [value]="data[f.key]"
+            (valueChange)="data[f.key] = $event; changed.emit()"
+            [disabled]="disabled"
+          />
+        }
       }
     </div>
   </section>
@@ -31,7 +33,7 @@
         Objetivo · somatometría y signos vitales
         <small>{{ 'Registro opcional' }}</small>
       </div>
-      @if (optionalVitals) {
+      @if (optionalVitals && visible('vitalsNotRequired')) {
         <label class="choice"
           ><input
             type="checkbox"
@@ -41,7 +43,7 @@
             [disabled]="disabled"
           />No se requieren signos vitales en esta atención</label
         >
-        @if (data.vitalsNotRequired) {
+        @if (data.vitalsNotRequired && visible('vitalsOmissionReason')) {
           <app-followup-input
             [field]="{ type: 'textarea', label: 'Justificación clínica de la omisión' }"
             [value]="data.vitalsOmissionReason"
@@ -50,28 +52,27 @@
           />
         }
       }
-      @if (!data.vitalsNotRequired) {
-        <div class="fields-grid vitals-grid">
-          @for (f of vitals; track f.key) {
-            <app-followup-input
-              [field]="f"
-              [value]="data.vitals[f.key]"
-              (valueChange)="data.vitals[f.key] = $event; changed.emit()"
-              [disabled]="disabled"
-            />
-          }
-        </div>
-        <div class="calculated">
-          <span>IMC calculado</span
-          ><strong
-            >{{ bmi(data.vitals.weight, data.vitals.heightCm) ?? '—' }} <small>kg/m²</small></strong
-          >
-        </div>
+      @if (!data.vitalsNotRequired || !visible('vitalsNotRequired')) {
+        <app-followup-vitals
+          [value]="data.vitals"
+          [visibility]="visibility"
+          [disabled]="disabled"
+          (changed)="changed.emit()"
+        />
+        @if (visible('vitals.bmi')) {
+          <div class="calculated">
+            <span>IMC calculado</span
+            ><strong
+              >{{ bmi(data.vitals.weight, data.vitals.heightCm) ?? '—' }}
+              <small>kg/m²</small></strong
+            >
+          </div>
+        }
       }
     </div>
   </section>
 }
-@if (section === 'consultation') {
+@if (section === 'consultation' && visible('treatment')) {
   <section class="clinical-section">
     <div class="section-title">
       <span class="letter amber"
@@ -88,15 +89,5 @@
       (valueChange)="data.treatment = $event; changed.emit()"
       [disabled]="disabled"
     />
-    <div class="fields-grid">
-      @for (f of prognosis; track f.key) {
-        <app-followup-input
-          [field]="f"
-          [value]="data[f.key]"
-          (valueChange)="data[f.key] = $event; changed.emit()"
-          [disabled]="disabled"
-        />
-      }
-    </div>
   </section>
 }

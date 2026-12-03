@@ -102,7 +102,7 @@ export class SessionIdleService {
     let success = false;
     try {
       await this.api.post(API_URLS.REGISTER_USER_ACTIVITY, {
-        timeoutMinutes: 60,
+        timeoutMinutes: SYNC_POLICY.idleTimeoutMs / 60_000,
         lastActivityAt: value.at,
       });
       success = true;

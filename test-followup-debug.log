@@ -1,0 +1,285 @@
+
+> beast-admin-angular@0.0.0 test
+> ng test --watch=false --include=src/app/expediente/shared-followup/followup-workspace.component.spec.ts
+
+> Building...
+√ Building...
+Initial chunk files                                                 | Names                                                            |  Raw size
+spec-app-expediente-shared-followup-followup-workspace.component.js | spec-app-expediente-shared-followup-followup-workspace.component |   1.16 MB | 
+styles.css                                                          | styles                                                           | 165.02 kB | 
+chunk-JBWBLPNK.js                                                   | -                                                                |   5.19 kB | 
+init-testbed.js                                                     | init-testbed                                                     |   1.21 kB | 
+vitest-mock-patch.js                                                | vitest-mock-patch                                                | 969 bytes | 
+
+                                                                    | Initial total                                                    |   1.33 MB
+
+Application bundle generation complete. [10.339 seconds] - 2026-11-30T16:03:47.042Z
+
+▲ [WARNING] NG8107: NG8107: The left side of this optional chain operation does not include 'null' or 'undefined' in its type, therefore the '?.' operator can be replaced with the '.' operator. Find more at https://v21.angular.dev/extended-diagnostics/NG8107 [plugin angular-compiler]
+
+    src/app/calendar/onboarding/calendar-practice-dialogs.component.html:620:39:
+      620 │ ... Cobrado: {{ appointment?.amountPaid ?? 0 | currency: 'MXN' : ...
+          ╵                              ~~~~~~~~~~
+
+  Warning occurs in the template of component CalendarPracticeDialogsComponent.
+
+    src/app/calendar/onboarding/calendar-practice-dialogs.component.ts:11:15:
+      11 │   templateUrl: './calendar-practice-dialogs.component.html',
+         ╵                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+
+▲ [WARNING] NG8107: NG8107: The left side of this optional chain operation does not include 'null' or 'undefined' in its type, therefore the '?.' operator can be replaced with the '.' operator. Find more at https://v21.angular.dev/extended-diagnostics/NG8107 [plugin angular-compiler]
+
+    src/app/calendar/onboarding/calendar-practice-dialogs.component.html:631:26:
+      631 │         @if (appointment?.finalCost !== null && appointment?.fina...
+          ╵                           ~~~~~~~~~
+
+  Warning occurs in the template of component CalendarPracticeDialogsComponent.
+
+    src/app/calendar/onboarding/calendar-practice-dialogs.component.ts:11:15:
+      11 │   templateUrl: './calendar-practice-dialogs.component.html',
+         ╵                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+
+▲ [WARNING] NG8107: NG8107: The left side of this optional chain operation does not include 'null' or 'undefined' in its type, therefore the '?.' operator can be replaced with the '.' operator. Find more at https://v21.angular.dev/extended-diagnostics/NG8107 [plugin angular-compiler]
+
+    src/app/calendar/onboarding/calendar-practice-dialogs.component.html:631:61:
+      631 │ ...nt?.finalCost !== null && appointment?.finalCost !== undefined) {
+          ╵                                           ~~~~~~~~~
+
+  Warning occurs in the template of component CalendarPracticeDialogsComponent.
+
+    src/app/calendar/onboarding/calendar-practice-dialogs.component.ts:11:15:
+      11 │   templateUrl: './calendar-practice-dialogs.component.html',
+         ╵                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+
+▲ [WARNING] NG8107: NG8107: The left side of this optional chain operation does not include 'null' or 'undefined' in its type, therefore the '?.' operator can be replaced with the '.' operator. Find more at https://v21.angular.dev/extended-diagnostics/NG8107 [plugin angular-compiler]
+
+    src/app/calendar/onboarding/calendar-practice-dialogs.component.html:633:33:
+      633 │ ... } @else if (appointment?.quotedCost !== null && appointment?....
+          ╵                              ~~~~~~~~~~
+
+  Warning occurs in the template of component CalendarPracticeDialogsComponent.
+
+    src/app/calendar/onboarding/calendar-practice-dialogs.component.ts:11:15:
+      11 │   templateUrl: './calendar-practice-dialogs.component.html',
+         ╵                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+
+▲ [WARNING] NG8107: NG8107: The left side of this optional chain operation does not include 'null' or 'undefined' in its type, therefore the '?.' operator can be replaced with the '.' operator. Find more at https://v21.angular.dev/extended-diagnostics/NG8107 [plugin angular-compiler]
+
+    src/app/calendar/onboarding/calendar-practice-dialogs.component.html:633:69:
+      633 │ ...?.quotedCost !== null && appointment?.quotedCost !== undefined) {
+          ╵                                          ~~~~~~~~~~
+
+  Warning occurs in the template of component CalendarPracticeDialogsComponent.
+
+    src/app/calendar/onboarding/calendar-practice-dialogs.component.ts:11:15:
+      11 │   templateUrl: './calendar-practice-dialogs.component.html',
+         ╵                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+
+▲ [WARNING] NG8113: QuickActionsComponent is not used within the template of HomeComponent [plugin angular-compiler]
+
+    src/app/home/home.component.ts:66:4:
+      66 │     QuickActionsComponent,
+         ╵     ~~~~~~~~~~~~~~~~~~~~~
+
+
+▲ [WARNING] NG8113: FloatingChatComponent is not used within the template of MainLayoutComponent [plugin angular-compiler]
+
+    src/app/main/main-layout.component.ts:125:4:
+      125 │     FloatingChatComponent,
+          ╵     ~~~~~~~~~~~~~~~~~~~~~
+
+
+▲ [WARNING] NG8113: PatientIntakeComponent is not used within the template of ListaPacientesComponent [plugin angular-compiler]
+
+    src/app/patient/patient-list/lista-pacientes.component.ts:73:4:
+      73 │     PatientIntakeComponent,
+         ╵     ~~~~~~~~~~~~~~~~~~~~~~
+
+
+
+ RUN  v4.1.2 D:/GitHub/nexus-admin-nexo-salud
+
+ ❯ |beast-admin-angular| src/app/expediente/shared-followup/followup-workspace.component.spec.ts (24 tests | 11 failed) 1578ms
+     × uploads a 3D capture through the existing attachment flow before closing the viewer 58ms
+     × allows subscribers to interpret a summary with zero credits 19ms
+     × falls back to the original image while the thumbnail is unavailable without making API calls 15ms
+     × separates consultation tools and specialty assessment without losing edited fields 13ms
+     × shows previous history beside critical alerts as read-only information 14ms
+     × saves an unsigned draft and returns to the patient only after accepting the missing-signature notice 1031ms
+     × keeps a saved draft and reports a signature lookup failure without falsely saying the signature is missing 11ms
+     × fills the summary, consultation, prognosis, vitals and specialty tabs as soon as AI responds, without saving 83ms
+     × prioritizes the summary and dictation and keeps a single save action accessible across tabs 8ms
+     × preserves durable storage references when saving attachments in the clinical note 8ms
+     × applies hidden tabs and fields to a new consultation while preserving captured values 50ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 11 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |beast-admin-angular| src/app/expediente/shared-followup/followup-workspace.component.spec.ts > Specialty follow-up workspace > uploads a 3D capture through the existing attachment flow before closing the viewer
+AssertionError: expected "upload" to be called with arguments: [ File{ …(1) } ]
+
+Number of calls: 0
+
+ ❯ src/app/expediente/shared-followup/followup-workspace.component.spec.ts:261:20
+    259|       .mockImplementation(() => new Promise<boolean>((resolve) => (fin…
+    260|     const pending = c.attach3DCapture(file);
+    261|     expect(upload).toHaveBeenCalledWith(file);
+       |                    ^
+    262|     expect(c.attaching3D()).toBe(true);
+    263|     expect(c.expanded()).toBe(true);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/11]⎯
+
+ FAIL  |beast-admin-angular| src/app/expediente/shared-followup/followup-workspace.component.spec.ts > Specialty follow-up workspace > allows subscribers to interpret a summary with zero credits
+TypeError: Cannot read properties of null (reading 'textContent')
+ ❯ src/app/expediente/shared-followup/followup-workspace.component.spec.ts:289:19
+    287|     fixture.detectChanges();
+    288|     const button = fixture.nativeElement.querySelector('.ai-button') a…
+    289|     expect(button.textContent).toContain('Interpretar resumen clínico'…
+       |                   ^
+    290|     expect(button.disabled).toBe(false);
+    291|     await c.extract();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/11]⎯
+
+ FAIL  |beast-admin-angular| src/app/expediente/shared-followup/followup-workspace.component.spec.ts > Specialty follow-up workspace > falls back to the original image while the thumbnail is unavailable without making API calls
+TypeError: Cannot read properties of null (reading 'src')
+ ❯ src/app/expediente/shared-followup/followup-workspace.component.spec.ts:318:18
+    316|     const count = api.post.mock.calls.length;
+    317|     const image = fixture.nativeElement.querySelector('.attachment-car…
+    318|     expect(image.src).toContain('/thumbnails/');
+       |                  ^
+    319|     image.dispatchEvent(new Event('error'));
+    320|     fixture.detectChanges();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/11]⎯
+
+ FAIL  |beast-admin-angular| src/app/expediente/shared-followup/followup-workspace.component.spec.ts > Specialty follow-up workspace > separates consultation tools and specialty assessment without losing edited fields
+AssertionError: expected undefined to be false // Object.is equality
+
+- Expected:
+false
+
++ Received:
+undefined
+
+ ❯ src/app/expediente/shared-followup/followup-workspace.component.spec.ts:358:80
+    356|     const el = fixture.nativeElement as HTMLElement;
+    357|     expect(c.activeTab).toBe('consultation');
+    358|     expect(el.querySelector('#followup-consultation')?.hasAttribute('h…
+       |                                                                                ^
+    359|     expect(el.querySelector('#followup-consultation .summary-section')…
+    360|     expect(el.querySelector('#followup-consultation .attachments-secti…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/11]⎯
+
+ FAIL  |beast-admin-angular| src/app/expediente/shared-followup/followup-workspace.component.spec.ts > Specialty follow-up workspace > shows previous history beside critical alerts as read-only information
+TypeError: Cannot read properties of null (reading 'textContent')
+ ❯ src/app/expediente/shared-followup/followup-workspace.component.spec.ts:415:20
+    413|     fixture.detectChanges();
+    414|     const context = fixture.nativeElement.querySelector('app-followup-…
+    415|     expect(context.textContent).toContain('Antecedente familiar de pru…
+       |                    ^
+    416|     expect(context.textContent).toContain('Tratamiento previo');
+    417|     expect(context.textContent).not.toContain('Dato de la consulta act…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/11]⎯
+
+ FAIL  |beast-admin-angular| src/app/expediente/shared-followup/followup-workspace.component.spec.ts > Specialty follow-up workspace > saves an unsigned draft and returns to the patient only after accepting the missing-signature notice
+AssertionError: expected "vi.fn()" to be called once, but got 0 times
+ ❯ src/app/expediente/shared-followup/followup-workspace.component.spec.ts:454:49
+    452|       router = TestBed.inject(Router);
+    453|     const pending = c.saveAndReview(workflow as any);
+    454|     await vi.waitFor(() => expect(dialogs.open).toHaveBeenCalledOnce()…
+       |                                                 ^
+    455|     expect(dialogs.open).toHaveBeenCalledWith(
+    456|       MissingSignatureDialogComponent,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/11]⎯
+
+ FAIL  |beast-admin-angular| src/app/expediente/shared-followup/followup-workspace.component.spec.ts > Specialty follow-up workspace > keeps a saved draft and reports a signature lookup failure without falsely saying the signature is missing
+AssertionError: expected '' to be truthy
+
+- Expected:
+true
+
++ Received:
+""
+
+ ❯ src/app/expediente/shared-followup/followup-workspace.component.spec.ts:487:33
+    485|     const workflow = { review: vi.fn(), error: () => '' };
+    486|     await c.saveAndReview(workflow as any);
+    487|     expect(c.savedFollowUpId()).toBeTruthy();
+       |                                 ^
+    488|     expect(workflow.review).not.toHaveBeenCalled();
+    489|     expect(dialogs.open).not.toHaveBeenCalled();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/11]⎯
+
+ FAIL  |beast-admin-angular| src/app/expediente/shared-followup/followup-workspace.component.spec.ts > Automatic structured dictation mapping > fills the summary, consultation, prognosis, vitals and specialty tabs as soon as AI responds, without saving
+AssertionError: expected '' to be 'Paciente con dolor de rodilla de tres…' // Object.is equality
+
+- Expected
++ Received
+
+- Paciente con dolor de rodilla de tres días. Se indica reposo relativo. Pronóstico funcional reservado.
+
+ ❯ src/app/expediente/shared-followup/followup-workspace.component.spec.ts:540:30
+    538|     await fixture.whenStable();
+    539|     fixture.detectChanges();
+    540|     expect(c.medicalSummary).toBe(data.summaryText);
+       |                              ^
+    541|     expect(c.core).toMatchObject(data.clinicalCore);
+    542|     expect(c.specialtyData).toMatchObject(data.specialtyData);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/11]⎯
+
+ FAIL  |beast-admin-angular| src/app/expediente/shared-followup/followup-workspace.component.spec.ts > Consultation layout and persistent actions > prioritizes the summary and dictation and keeps a single save action accessible across tabs
+TypeError: Cannot read properties of null (reading 'firstElementChild')
+ ❯ src/app/expediente/shared-followup/followup-workspace.component.spec.ts:617:25
+    615|     const root = fixture.nativeElement as HTMLElement;
+    616|     const consultation = root.querySelector('#followup-consultation')!;
+    617|     expect(consultation.firstElementChild?.classList.contains('summary…
+       |                         ^
+    618|     expect(
+    619|       root
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/11]⎯
+
+ FAIL  |beast-admin-angular| src/app/expediente/shared-followup/followup-workspace.component.spec.ts > Consultation layout and persistent actions > preserves durable storage references when saving attachments in the clinical note
+TypeError: Cannot read properties of undefined (reading '1')
+ ❯ src/app/expediente/shared-followup/followup-workspace.component.spec.ts:660:91
+    658|     ]);
+    659|     await c.save();
+    660|     const write = api.post.mock.calls.find(([url]) => url === API_URLS…
+       |                                                                                           ^
+    661|     expect(write.attachedImagesUrls[0]).toMatchObject({
+    662|       storagePath: 'patients/patient-a/photo.png',
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/11]⎯
+
+ FAIL  |beast-admin-angular| src/app/expediente/shared-followup/followup-workspace.component.spec.ts > Saved consultation visibility > applies hidden tabs and fields to a new consultation while preserving captured values
+Error: NG0100: ExpressionChangedAfterItHasBeenCheckedError: Expression has changed after it was checked. Previous value: ''. Current value: 'Resumen de prueba'. Expression location: _FollowupWorkspaceComponent component. Find more at https://v21.angular.dev/errors/NG0100
+ ❯ throwErrorIfNoChangesMode ../darwin_arm64-fastbuild-ST-fdfa778d11ba/bin/packages/core/src/render3/errors.ts:85:8
+ ❯ throwErrorIfNoChangesMode ../darwin_arm64-fastbuild-ST-fdfa778d11ba/bin/packages/core/src/render3/bindings.ts:68:8
+ ❯ bindingUpdated ../darwin_arm64-fastbuild-ST-fdfa778d11ba/bin/packages/core/src/render3/instructions/two_way.ts:45:6
+ ❯ FollowupWorkspaceComponent_Conditional_5_Template src/app/expediente/shared-followup/followup-workspace.component.html:136:15
+ ❯ templateFn ../darwin_arm64-fastbuild-ST-fdfa778d11ba/bin/packages/core/src/render3/instructions/shared.ts:109:4
+ ❯ executeTemplate ../darwin_arm64-fastbuild-ST-fdfa778d11ba/bin/packages/core/src/render3/instructions/change_detection.ts:232:6
+ ❯ refreshView ../darwin_arm64-fastbuild-ST-fdfa778d11ba/bin/packages/core/src/render3/instructions/change_detection.ts:497:4
+ ❯ detectChangesInView ../darwin_arm64-fastbuild-ST-fdfa778d11ba/bin/packages/core/src/render3/instructions/change_detection.ts:445:2
+ ❯ detectChangesInViewIfAttached ../darwin_arm64-fastbuild-ST-fdfa778d11ba/bin/packages/core/src/render3/instructions/change_detection.ts:387:6
+ ❯ detectChangesInEmbeddedViews ../darwin_arm64-fastbuild-ST-fdfa778d11ba/bin/packages/core/src/render3/instructions/change_detection.ts:264:4
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/11]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  11 failed | 13 passed (24)
+   Start at  10:03:47
+   Duration  4.09s (transform 589ms, setup 321ms, import 854ms, tests 1.58s, environment 920ms)
+

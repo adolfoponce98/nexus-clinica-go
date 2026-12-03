@@ -1,0 +1,284 @@
+<main class="admin-page">
+  <header class="page-header">
+    <div class="heading">
+      <span class="brand-icon"><lucide-icon [img]="icons.ShieldCheck" [size]="26" /></span>
+      <div>
+        <span class="eyebrow">Administración privada</span>
+        <h1>Suscripciones de doctores</h1>
+        <p>Asigna acceso de cortesía a los planes de Clínica Go.</p>
+      </div>
+    </div>
+    <button
+      type="button"
+      class="icon-button"
+      aria-label="Actualizar doctores"
+      (click)="resetSearch()"
+      [disabled]="loading() || saving()"
+    >
+      <lucide-icon [img]="icons.RefreshCw" [size]="18" [class.spin]="loading()" />
+    </button>
+  </header>
+  @if (!authorized) {
+    <section class="empty">
+      <lucide-icon [img]="icons.ShieldCheck" [size]="32" />
+      <h2>Acceso restringido</h2>
+      <p>Esta cuenta no tiene autorización para administrar suscripciones de otros doctores.</p>
+    </section>
+  } @else {
+    <aside class="info">
+      <lucide-icon [img]="icons.Gift" [size]="20" />
+      <p>
+        Las cortesías habilitan las funciones del plan sin generar cargos ni renovar
+        automáticamente. Cada cambio conserva su motivo y la cuenta que lo autorizó.
+      </p>
+    </aside>
+    <div class="toolbar">
+      <label
+        ><lucide-icon [img]="icons.Search" [size]="18" /><input
+          type="search"
+          aria-label="Buscar doctor"
+          placeholder="Nombre en la lista o correo exacto…"
+          [ngModel]="query()"
+          (ngModelChange)="query.set($event)"
+          (keydown.enter)="lookup()" /></label
+      ><button
+        type="button"
+        class="secondary"
+        (click)="lookup()"
+        [disabled]="loading() || !query().includes('@')"
+      >
+        Buscar correo
+      </button>
+      @if (query()) {
+        <button type="button" class="secondary" (click)="resetSearch()" [disabled]="loading()">
+          Ver lista
+        </button>
+      }
+    </div>
+    @if (notice()) {
+      <p class="notice success" role="status">
+        <lucide-icon [img]="icons.Check" [size]="17" />{{ notice() }}
+      </p>
+    }
+    @if (error()) {
+      <p class="notice error" role="alert">{{ error() }}</p>
+    }
+    @if (loading() && !doctors().length) {
+      <section class="doctor-list" aria-busy="true" aria-label="Cargando doctores">
+        @for (i of [1, 2, 3, 4, 5]; track i) {
+          <div class="skeleton"><i></i><span></span><span></span><b></b></div>
+        }
+      </section>
+    } @else {
+      <section class="doctor-list" aria-label="Doctores y suscripciones">
+        @for (doctor of visibleDoctors(); track doctor.id) {
+          <article class="doctor-card">
+            <div class="doctor-name">
+              <span class="avatar"><lucide-icon [img]="icons.UserRound" [size]="22" /></span>
+              <div>
+                <h2>{{ doctor.name }}</h2>
+                <p><lucide-icon [img]="icons.Mail" [size]="13" />{{ doctor.email }}</p>
+              </div>
+            </div>
+            <div class="plan-info">
+              <span class="label">Plan actual</span
+              ><strong
+                ><lucide-icon [img]="icons.Crown" [size]="16" />{{
+                  doctor.entitlements.active ? doctor.entitlements.planName : 'FREE'
+                }}</strong
+              ><span class="badge" [class.active]="doctor.entitlements.active">{{
+                doctor.entitlements.active
+                  ? doctor.entitlements.source === 'manual'
+                    ? 'Cortesía activa'
+                    : 'Suscripción activa'
+                  : 'Sin suscripción activa'
+              }}</span>
+            </div>
+            <div class="validity">
+              <span class="label"
+                ><lucide-icon [img]="icons.CalendarDays" [size]="14" />Acceso hasta</span
+              ><strong>{{
+                doctor.entitlements.active && doctor.entitlements.expiresAt
+                  ? (doctor.entitlements.expiresAt | date: 'dd/MM/yyyy')
+                  : '—'
+              }}</strong
+              ><small>{{
+                doctor.entitlements.active ? 'Incluye 3 días de gracia' : 'Límites del paquete FREE'
+              }}</small>
+            </div>
+            <div class="actions">
+              <button
+                type="button"
+                class="primary"
+                (click)="open(doctor, 'assign')"
+                [disabled]="saving() || !plans().length"
+              >
+                <lucide-icon [img]="icons.Gift" [size]="16" />{{
+                  doctor.manual?.active ? 'Cambiar cortesía' : 'Asignar cortesía'
+                }}
+              </button>
+              @if (doctor.manual?.active) {
+                <button
+                  type="button"
+                  class="text-button"
+                  (click)="open(doctor, 'revoke')"
+                  [disabled]="saving()"
+                >
+                  Retirar cortesía
+                </button>
+              }
+            </div>
+            @if (doctor.manual) {
+              <div class="grant-detail">
+                <lucide-icon [img]="icons.History" [size]="14" /><span
+                  >{{
+                    doctor.manual.status === 'revoked'
+                      ? 'Cortesía retirada'
+                      : doctor.manual.active
+                        ? 'Cortesía otorgada'
+                        : 'Cortesía vencida'
+                  }}
+                  · {{ doctor.manual.title }} ·
+                  {{ doctor.manual.grantedAt | date: 'dd/MM/yyyy' }}</span
+                ><span class="reason">{{ doctor.manual.reason }}</span>
+              </div>
+            }
+          </article>
+        } @empty {
+          <div class="empty">
+            <lucide-icon [img]="icons.Search" [size]="30" />
+            <h2>No se encontraron doctores</h2>
+            <p>Prueba otro nombre, busca el correo exacto o carga la siguiente página.</p>
+          </div>
+        }
+      </section>
+      @if (nextCursor()) {
+        <button
+          type="button"
+          class="secondary load-more"
+          (click)="load(true)"
+          [disabled]="loading() || saving()"
+        >
+          <lucide-icon
+            [img]="loading() ? icons.LoaderCircle : icons.ArrowDown"
+            [size]="17"
+            [class.spin]="loading()"
+          />{{ loading() ? 'Cargando…' : 'Cargar más doctores' }}
+        </button>
+      }
+      @if (!plans().length && !loading()) {
+        <p class="notice">
+          No hay planes de suscripción activos en el catálogo. Configúralos antes de asignar una
+          cortesía.
+        </p>
+      }
+    }
+  }
+</main>
+<dialog #editor class="grant-dialog" (cancel)="close($event)">
+  @if (selected(); as doctor) {
+    <section>
+      <header>
+        <span class="brand-icon"><lucide-icon [img]="icons.Gift" [size]="24" /></span>
+        <div>
+          <span class="eyebrow">{{
+            action() === 'assign' ? 'Acceso de cortesía' : 'Administrar cortesía'
+          }}</span>
+          <h2>
+            {{ action() === 'assign' ? 'Asignar suscripción' : 'Retirar suscripción de cortesía' }}
+          </h2>
+        </div>
+        <button
+          type="button"
+          class="icon-button"
+          aria-label="Cerrar diálogo"
+          (click)="close()"
+          [disabled]="saving()"
+        >
+          <lucide-icon [img]="icons.X" [size]="18" />
+        </button>
+      </header>
+      <div class="recipient">
+        <strong>{{ doctor.name }}</strong
+        ><span>{{ doctor.email }}</span
+        ><small
+          >Plan actual:
+          {{ doctor.entitlements.active ? doctor.entitlements.planName : 'FREE' }}</small
+        >
+      </div>
+      @if (action() === 'assign') {
+        <label class="field"
+          >Plan a otorgar<select
+            [(ngModel)]="planId"
+            (ngModelChange)="planChanged()"
+            [disabled]="saving()"
+          >
+            @for (plan of plans(); track plan.id) {
+              <option [value]="plan.id">{{ plan.title }} · {{ periodLabel(plan.months) }}</option>
+            }
+          </select></label
+        >
+        <label class="field"
+          >Vigencia<select [(ngModel)]="months" [disabled]="saving() || !!selectedPlan()?.months">
+            @for (period of periods; track period.months) {
+              <option [ngValue]="period.months">{{ period.label }}</option>
+            }
+          </select></label
+        >
+        <div class="info">
+          <lucide-icon [img]="icons.CalendarDays" [size]="19" />
+          <p>
+            La vigencia comienza al confirmar: {{ periodLabel(months) }}, más
+            <strong>3 días de gracia</strong>. Si ya tiene una cortesía, se reemplazará desde hoy;
+            no se sumará a la anterior.
+          </p>
+        </div>
+      } @else {
+        <div class="info">
+          <lucide-icon [img]="icons.CircleAlert" [size]="20" />
+          <p>
+            El acceso de cortesía se retirará inmediatamente. Si existe una suscripción pagada
+            vigente, conservará ese acceso; de lo contrario volverá al paquete FREE. No se eliminan
+            sus registros.
+          </p>
+        </div>
+      }
+      @if (doctor.hasStripeSubscription) {
+        <p class="external-warning">
+          <lucide-icon [img]="icons.CircleAlert" [size]="17" />Este doctor tiene una suscripción
+          registrada en Stripe. Esta acción no cancela ni modifica sus cobros.
+        </p>
+      }
+      <label class="field"
+        >Motivo del cambio<textarea
+          [(ngModel)]="reason"
+          [disabled]="saving()"
+          rows="3"
+          maxlength="500"
+          placeholder="Ej. Cortesía de lanzamiento para doctor invitado"
+        ></textarea
+        ><small>Mínimo 5 caracteres. El motivo quedará en la auditoría.</small></label
+      >
+      @if (modalError()) {
+        <p role="alert" class="notice error">{{ modalError() }}</p>
+      }
+      <footer>
+        <button type="button" class="secondary" (click)="close()" [disabled]="saving()">
+          Cancelar</button
+        ><button type="button" class="primary" (click)="save()" [disabled]="saving() || !valid()">
+          <lucide-icon
+            [img]="saving() ? icons.LoaderCircle : icons.Check"
+            [size]="17"
+            [class.spin]="saving()"
+          />{{
+            saving()
+              ? 'Guardando…'
+              : action() === 'assign'
+                ? 'Activar cortesía'
+                : 'Retirar cortesía'
+          }}
+        </button>
+      </footer>
+    </section>
+  }
+</dialog>

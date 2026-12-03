@@ -1,4 +1,3 @@
-<app-plan-usage module="patients" />
 <div
   class="min-h-screen font-sans p-4 sm:p-8 flex flex-col items-center"
   style="background-color: var(--bg-primary); color: var(--text-main)"
@@ -21,7 +20,7 @@
   <div class="w-full max-w-6xl space-y-6">
     <!-- CABECERA -->
     <header
-      class="backdrop-blur-2xl border p-6 rounded-3xl shadow-xl flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4"
+      class="backdrop-blur-2xl border p-6 rounded-3xl shadow-xl grid grid-cols-1 min-[701px]:grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-4"
       style="background-color: var(--bg-secondary); border-color: var(--border-color)"
     >
       <div>
@@ -38,28 +37,33 @@
         </p>
       </div>
 
-      <div class="flex flex-wrap items-center gap-3">
-        <app-patient-registration-link />
-        <!-- Botón Importar Expediente con IA -->
-        <button
-          (click)="abrirModalImportar()"
-          class="flex items-center gap-2 px-5 py-3 rounded-2xl border border-blue-500/30 bg-blue-500/10 hover:bg-blue-500/20 text-blue-400 text-xs font-black uppercase tracking-wider transition-all cursor-pointer shadow-sm"
-          appPermission="records:write"
-        >
-          <lucide-icon [img]="icons.FileText" class="w-4 h-4"></lucide-icon>
-          Importar Expediente
-        </button>
-
-        <button
-          (click)="nuevoExpediente()"
-          class="flex items-center gap-2 px-5 py-3 rounded-2xl bg-brand-gradient hover:bg-brand-gradient-hover text-white text-xs font-black uppercase tracking-wider transition-all cursor-pointer shadow-lg shadow-blue-600/20"
-          appPermission="records:write"
-        >
-          <lucide-icon [img]="icons.Plus" class="w-4 h-4"></lucide-icon>
-          Nuevo Paciente
-        </button>
-      </div>
+      <app-plan-usage module="patients" [compact]="true" [officeUpgrade]="true" />
+      <button
+        (click)="nuevoExpediente()"
+        [appContextHelp]="{
+          id: 'new-patient',
+          title: 'Puedes crear un nuevo paciente',
+          description: 'Haz clic aquí para registrar sus datos y crear su expediente clínico.',
+        }"
+        class="flex items-center gap-2 px-5 py-3 rounded-2xl bg-brand-gradient hover:bg-brand-gradient-hover text-white text-xs font-black uppercase tracking-wider transition-all cursor-pointer shadow-lg shadow-blue-600/20"
+        appPermission="records:write"
+      >
+        <lucide-icon [img]="icons.Plus" class="w-4 h-4"></lucide-icon>
+        Nuevo Paciente
+      </button>
     </header>
+    <div class="flex flex-wrap items-center justify-end gap-3">
+      <app-patient-registration-link />
+      <!-- Botón Importar Expediente con IA -->
+      <!--<button
+        (click)="abrirModalImportar()"
+        class="flex items-center gap-2 px-5 py-3 rounded-2xl border border-blue-500/30 bg-blue-500/10 hover:bg-blue-500/20 text-blue-400 text-xs font-black uppercase tracking-wider transition-all cursor-pointer shadow-sm"
+        appPermission="records:write"
+      >
+        <lucide-icon [img]="icons.FileText" class="w-4 h-4"></lucide-icon>
+        Importar Expediente
+      </button>-->
+    </div>
 
     <!-- BARRA DE FILTROS Y BUSCADOR -->
     <div
@@ -436,7 +440,7 @@
           <!-- Nombre Completo -->
           <div class="space-y-1 sm:col-span-2">
             <label class="text-[11px] font-bold text-[var(--text-muted)] uppercase"
-              >Nombre Completo del Paciente</label
+              >Nombre completo del paciente</label
             >
             <input
               type="text"
@@ -450,7 +454,7 @@
           <!-- Fecha de Nacimiento -->
           <div class="space-y-1">
             <label class="text-[11px] font-bold text-[var(--text-muted)] uppercase"
-              >Fecha de Nacimiento (Día / Mes / Año)</label
+              >Fecha de nacimiento (Día / Mes / Año)</label
             >
             <div class="flex items-center gap-2">
               <input
@@ -563,7 +567,7 @@
           <!-- Correo -->
           <div class="space-y-1">
             <label class="text-[11px] font-bold text-[var(--text-muted)] uppercase"
-              >Correo Electrónico</label
+              >Correo electrónico</label
             >
             <input
               type="email"

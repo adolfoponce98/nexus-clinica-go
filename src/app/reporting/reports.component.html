@@ -166,7 +166,7 @@
       >
         <p class="text-xs">Ingresos registrados</p>
         <p class="text-xl font-black">
-          {{ data().totals.paidCents / 100 | currency: 'MXN' : 'symbol' : '1.2-2' }}
+          {{ prices.format(data().totals.paidCents / 100) }}
         </p>
       </div>
       <div
@@ -205,11 +205,7 @@
                   class="p-3 border-b min-w-28 max-w-xs break-words"
                   style="border-color: var(--border-color)"
                 >
-                  {{
-                    column.money
-                      ? (value(row, column) | currency: 'MXN' : 'symbol' : '1.2-2')
-                      : value(row, column)
-                  }}
+                  {{ column.money ? prices.format(value(row, column)) : value(row, column) }}
                 </td>
               }
             </tr>

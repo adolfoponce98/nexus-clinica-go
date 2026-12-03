@@ -1,0 +1,90 @@
+<section
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="employee-access-title"
+  aria-describedby="employee-access-description"
+  cdkTrapFocus
+  [cdkTrapFocusAutoCapture]="true"
+>
+  <header>
+    <span class="success-icon"><lucide-icon [img]="icons.ShieldCheck" [size]="27" /></span>
+    <div>
+      <span class="eyebrow">Acceso del colaborador</span>
+      <h2 id="employee-access-title">{{ title }}</h2>
+    </div>
+  </header>
+  <p id="employee-access-description" class="intro">
+    Guarda estos datos antes de cerrar. La contraseña temporal solo se muestra en este momento.
+  </p>
+  <div class="person">
+    <span><lucide-icon [img]="icons.User" [size]="15" />{{ access.name }}</span
+    ><span><lucide-icon [img]="icons.Mail" [size]="15" />{{ access.email }}</span>
+  </div>
+  <div class="password-box">
+    <label><lucide-icon [img]="icons.KeyRound" [size]="16" />Contraseña temporal</label
+    ><strong tabindex="0" class="password">{{ access.password }}</strong
+    ><button type="button" class="copy" [disabled]="copying()" (click)="copyPassword()">
+      <lucide-icon [img]="copied() ? icons.Check : icons.Copy" [size]="16" />{{
+        copying() ? 'Copiando…' : copied() ? 'Contraseña copiada' : 'Copiar contraseña'
+      }}
+    </button>
+  </div>
+  <div class="offices">
+    <h3><lucide-icon [img]="icons.Building2" [size]="16" />Códigos de sucursal</h3>
+    @for (office of access.offices; track $index) {
+      <div class="office">
+        <span>{{ office.name }}</span>
+        @if (office.code) {
+          <strong>{{ office.code }}</strong>
+        } @else {
+          <small>Consulta el código en Consultorios.</small>
+        }
+      </div>
+    }
+    <p>
+      Para entrar, selecciona <b>Soy colaborador</b> y usa uno de estos códigos junto con el correo y
+      la contraseña.
+    </p>
+  </div>
+  <div class="notice">
+    <lucide-icon [img]="icons.AlertCircle" [size]="18" />
+    <p>
+      El colaborador deberá cambiar su contraseña al iniciar sesión por primera vez. Comparte estos
+      datos de forma privada.
+    </p>
+  </div>
+  <button type="button" class="download" (click)="downloadAccess()">
+    <lucide-icon [img]="downloaded() ? icons.Check : icons.Download" [size]="18" />{{
+      downloaded() ? 'Volver a descargar accesos (.txt)' : 'Descargar accesos (.txt)'
+    }}
+  </button>
+  <small class="file-warning"
+    >El archivo incluye la contraseña y los códigos. Guárdalo en un lugar privado.</small
+  >
+  @if (downloaded()) {
+    <p class="status" role="status">
+      Descarga iniciada. Comprueba que el archivo se haya guardado.
+    </p>
+  }
+  @if (copied()) {
+    <p class="status" role="status">Contraseña copiada al portapapeles.</p>
+  }
+  @if (error()) {
+    <p class="error" role="alert">{{ error() }}</p>
+  }
+  <label class="acknowledge"
+    ><input
+      type="checkbox"
+      [checked]="acknowledged()"
+      (change)="acknowledged.set($any($event.target).checked)"
+    />Ya guardé la contraseña y los códigos de sucursal.</label
+  >
+  <button
+    type="button"
+    class="confirm"
+    (click)="confirm()"
+    [disabled]="!acknowledged() || copying()"
+  >
+    Listo, continuar<lucide-icon [img]="icons.Check" [size]="17" />
+  </button>
+</section>

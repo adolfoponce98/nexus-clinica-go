@@ -1,0 +1,202 @@
+<main class="customizer">
+  <header class="page-heading">
+    <span class="hero-icon"><lucide-icon [img]="icons.SlidersHorizontal" [size]="25" /></span>
+    <div>
+      <span class="eyebrow">TU ESPACIO CLÍNICO</span>
+      <h2>Personalizar expediente</h2>
+      <p>Elige las pestañas y campos que necesitas durante una nueva consulta.</p>
+    </div>
+  </header>
+  @if (loading()) {
+    <div class="loading" aria-busy="true" aria-label="Cargando configuración">
+      <span></span><span></span><span></span>
+    </div>
+  } @else {
+    @if (error()) {
+      <div class="message error" role="alert">
+        {{ error() }}
+        @if (loadFailed()) {
+          <button type="button" (click)="load()">Volver a cargar</button>
+        }
+      </div>
+    }
+    @if (notice()) {
+      <div class="message success" role="status">{{ notice() }}</div>
+    }
+    <p class="scope-note">
+      Esta configuración pertenece a la cuenta del doctor y se comparte entre sus consultorios.
+      Ocultar un campo conserva la información ya capturada; las consultas guardadas mantienen su
+      vista completa.
+    </p>
+    <fieldset [disabled]="!canEdit || saving() || loadFailed()">
+      <section class="config-panel">
+        <header>
+          <span class="section-icon"><lucide-icon [img]="icons.FileText" /></span>
+          <div>
+            <h3>Consulta</h3>
+            <p>Esta pestaña siempre está visible. Personaliza su contenido.</p>
+          </div>
+          <span class="fixed-badge"
+            ><lucide-icon [img]="icons.LockKeyhole" [size]="13" />Siempre visible</span
+          >
+        </header>
+        <div class="switch-grid">
+          @for (field of consultation; track field.key) {
+            <label class="field-switch"
+              ><span
+                ><strong>{{ field.label }}</strong>
+                @if (field.fixed) {
+                  <small>Necesario para guardar la consulta</small>
+                }</span
+              ><input
+                type="checkbox"
+                role="switch"
+                [checked]="visible(field.key)"
+                (change)="toggle(field.key, $any($event.target).checked)"
+                [disabled]="field.fixed || !canEdit"
+                [attr.aria-label]="'Mostrar ' + field.label"
+            /></label>
+          }
+          @for (widget of mapWidgets; track widget) {
+            <label class="field-switch"
+              ><strong>{{ widgetLabels[widget] }}</strong
+              ><input
+                type="checkbox"
+                role="switch"
+                [checked]="visible(specialtyKey(code, 'widget.' + widget))"
+                (change)="
+                  toggle(specialtyKey(code, 'widget.' + widget), $any($event.target).checked)
+                "
+                [attr.aria-label]="'Mostrar ' + widgetLabels[widget]"
+            /></label>
+          }
+        </div>
+      </section>
+      <section class="config-panel">
+        <header>
+          <span class="section-icon teal"><lucide-icon [img]="icons.HeartPulse" /></span>
+          <div>
+            <h3>Somatometría <small>(Opcional)</small></h3>
+            <p>Medidas y signos vitales de la consulta.</p>
+          </div>
+          <label class="tab-switch"
+            ><span>{{ config.tabs.clinical ? 'Visible' : 'Oculta' }}</span
+            ><input
+              type="checkbox"
+              role="switch"
+              [(ngModel)]="config.tabs.clinical"
+              (ngModelChange)="edited()"
+              aria-label="Mostrar pestaña Somatometría"
+          /></label>
+        </header>
+        <div class="switch-grid" [class.section-off]="!config.tabs.clinical">
+          @for (field of vitals; track field.key) {
+            <label class="field-switch"
+              ><strong>{{ field.label }}</strong
+              ><input
+                type="checkbox"
+                role="switch"
+                [checked]="visible(field.key)"
+                (change)="toggle(field.key, $any($event.target).checked)"
+                [disabled]="!config.tabs.clinical || !canEdit"
+                [attr.aria-label]="'Mostrar ' + field.label"
+            /></label>
+          }
+        </div>
+      </section>
+      <section class="config-panel">
+        <header>
+          <span class="section-icon"><lucide-icon [img]="icons.Stethoscope" /></span>
+          <div>
+            <h3>Valoración de especialidad <small>(Opcional)</small></h3>
+            <p>Configura los campos reales de cada especialidad.</p>
+          </div>
+          <label class="tab-switch"
+            ><span>{{ config.tabs.specialty ? 'Visible' : 'Oculta' }}</span
+            ><input
+              type="checkbox"
+              role="switch"
+              [(ngModel)]="config.tabs.specialty"
+              (ngModelChange)="edited()"
+              aria-label="Mostrar pestaña Valoración de especialidad"
+          /></label>
+        </header>
+        <label class="specialty-select"
+          >Especialidad<select [(ngModel)]="code">
+            @for (s of specialties; track s.code) {
+              <option [value]="s.code">{{ s.name }}</option>
+            }
+          </select></label
+        >
+        <div [class.section-off]="!config.tabs.specialty">
+          @for (group of groups; track group.title) {
+            <h4>{{ group.title }}</h4>
+            <div class="switch-grid">
+              @for (field of group.fields; track field.key) {
+                <label class="field-switch"
+                  ><strong>{{ field.label }}</strong
+                  ><input
+                    type="checkbox"
+                    role="switch"
+                    [checked]="visible(field.key)"
+                    (change)="toggle(field.key, $any($event.target).checked)"
+                    [disabled]="!config.tabs.specialty || !canEdit"
+                    [attr.aria-label]="'Mostrar ' + field.label"
+                /></label>
+              }
+            </div>
+          }
+          @for (widget of specialtyWidgets; track widget) {
+            <label class="field-switch widget-switch"
+              ><strong>{{ widgetLabels[widget] }}</strong
+              ><input
+                type="checkbox"
+                role="switch"
+                [checked]="visible(specialtyKey(code, 'widget.' + widget))"
+                (change)="
+                  toggle(specialtyKey(code, 'widget.' + widget), $any($event.target).checked)
+                "
+                [disabled]="!config.tabs.specialty || !canEdit"
+                [attr.aria-label]="'Mostrar ' + widgetLabels[widget]"
+            /></label>
+          }
+          @for (widget of specialtyWidgets; track widget) {
+            <div class="switch-grid">
+              @for (field of widgetFields(code, widget); track field.key) {
+                <label class="field-switch"
+                  ><strong>{{ field.label }}</strong
+                  ><input
+                    type="checkbox"
+                    role="switch"
+                    [checked]="visible(field.key)"
+                    (change)="toggle(field.key, $any($event.target).checked)"
+                    [disabled]="
+                      !config.tabs.specialty ||
+                      !visible(specialtyKey(code, 'widget.' + widget)) ||
+                      !canEdit
+                    "
+                    [attr.aria-label]="'Mostrar ' + field.label"
+                /></label>
+              }
+            </div>
+          }
+        </div>
+      </section>
+    </fieldset>
+    <footer>
+      <span>{{ dirty ? 'Tienes cambios sin guardar' : 'Tus preferencias de captura' }}</span
+      ><button
+        type="button"
+        (click)="save()"
+        [disabled]="!canEdit || saving() || !dirty || loadFailed()"
+      >
+        @if (saving()) {
+          <span class="spinner"></span>
+        } @else {
+          <lucide-icon [img]="icons.Save" [size]="17" />
+        }
+        {{ saving() ? 'Guardando…' : 'Guardar configuración' }}
+      </button>
+    </footer>
+  }
+</main>

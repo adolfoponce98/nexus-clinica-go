@@ -112,6 +112,7 @@ describe('Employee read-only data loading', () => {
         ],
       }),
     );
+    auth.saveAllBranches([{ idConsultorio: 'a' }, { idConsultorio: 'b' }]);
     vi.spyOn(TestBed.inject(OfficeSyncService), 'ensureOfficeContext').mockResolvedValue();
     localStorage.setItem('clinicago:calendar-practice:v1:assistant@test.com', 'seen');
     calendar = TestBed.runInInjectionContext(() => new CalendarComponent());
@@ -143,21 +144,17 @@ describe('Employee read-only data loading', () => {
   });
   it('loads authorized resources in one batch after resolving the initial office', async () => {
     const sync = TestBed.inject(OfficeSyncService),
-      load = vi
-        .spyOn(TestBed.inject(SyncGatewayService), 'load')
-        .mockResolvedValue({
-          idConsultorio: 'a',
-          resources: {
-            offices: { consultorios: [{ idConsultorio: 'a', name: 'Office A' }] },
-            patients: { patients: [{ idPaciente: 'p1', nombre: 'Ana' }] },
-            appointments: {
-              appointments: [
-                { syncId: 'a', date: '2030-01-01', time: '09:00', patientName: 'Ana' },
-              ],
-            },
-            notifications: { notifications: [] },
+      load = vi.spyOn(TestBed.inject(SyncGatewayService), 'load').mockResolvedValue({
+        idConsultorio: 'a',
+        resources: {
+          offices: { consultorios: [{ idConsultorio: 'a', name: 'Office A' }] },
+          patients: { patients: [{ idPaciente: 'p1', nombre: 'Ana' }] },
+          appointments: {
+            appointments: [{ syncId: 'a', date: '2030-01-01', time: '09:00', patientName: 'Ana' }],
           },
-        });
+          notifications: { notifications: [] },
+        },
+      });
     await sync.reconcile();
     expect(auth.getSucursal().idConsultorio).toBe('a');
     expect(auth.getCachedPatients()[0].nombre).toBe('Ana');

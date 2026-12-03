@@ -1,3 +1,4 @@
+import { PriceVisibilityService } from '../auth/price-visibility.service';
 import { CreationAccessService } from '../planes/creation-access.service';
 import { DirectorySkeletonComponent } from '../shared/directory-skeleton.component';
 import { PermissionService } from '../auth/permission.service';
@@ -47,9 +48,9 @@ export interface Sucursal {
 export interface Servicio {
   id: string;
   nombre: string;
-  precioBase: number;
-  aplicaIva: boolean;
-  precioFinal: number;
+  precioBase?: number;
+  aplicaIva?: boolean;
+  precioFinal?: number;
   sucursales: string[]; // IDs de sucursales o ['TODAS']
   recurrenciaCantidad?: number | null;
   recurrenciaUnidad?: 'dias' | 'semanas' | 'meses' | null;
@@ -70,6 +71,7 @@ export interface Servicio {
   templateUrl: 'doctor_services.component.html',
 })
 export class ServiciosConsultorioComponent implements OnInit, OnDestroy {
+  readonly prices = inject(PriceVisibilityService);
   readonly billing = inject(BillingService);
   private readonly creationAccess = inject(CreationAccessService);
   private readonly permissions = inject(PermissionService);
@@ -300,9 +302,9 @@ export class ServiciosConsultorioComponent implements OnInit, OnDestroy {
       const nuevoServicio: Servicio = {
         id: this.currentEditId() || Date.now().toString(),
         nombre: formVal.nombre || '',
-        precioBase: precioBase,
-        aplicaIva: aplicaIva,
-        precioFinal: Number(precioFinal.toFixed(2)),
+        ...(this.prices.visible()
+          ? { precioBase, aplicaIva, precioFinal: Number(precioFinal.toFixed(2)) }
+          : {}),
         sucursales: sucursalesFormVal,
         recurrenciaCantidad: formVal.recurrenciaCantidad
           ? Number(formVal.recurrenciaCantidad)

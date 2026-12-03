@@ -12,7 +12,16 @@ import {
   CreditCard,
   RefreshCw,
 } from 'lucide-angular';
-import { Component, inject, signal, computed, OnInit, ViewChild, ElementRef } from '@angular/core';
+import {
+  Component,
+  inject,
+  signal,
+  computed,
+  effect,
+  OnInit,
+  ViewChild,
+  ElementRef,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { BillingService } from './billing.service';
@@ -80,6 +89,32 @@ export class PlansComponent implements OnInit {
   planIcon(plan: any) {
     const level = this.priceLevel(plan);
     return [plan.kind === 'credits' ? Zap : ShieldCheck, Sparkles, Crown, Gem][level];
+  }
+  private autoSelectedPlan = '';
+  constructor() {
+    effect(() => {
+      const state = this.billing.state();
+      if (!this.billing.active() || !state?.planId) {
+        this.autoSelectedPlan = '';
+        return;
+      }
+      const current = this.plans().find(
+        (plan) => plan.kind === 'subscription' && plan.id === state.planId,
+      );
+      if (!current || this.autoSelectedPlan === state.planId) return;
+      const months = this.months(current);
+      if (![1, 3, 6, 12].includes(months)) return;
+      this.autoSelectedPlan = state.planId;
+      this.category.set('subscription');
+      this.selectedInterval.set(months);
+    });
+  }
+  isCurrentPlan(plan: any): boolean {
+    return (
+      plan.kind === 'subscription' &&
+      this.billing.active() &&
+      this.billing.state()?.planId === plan.id
+    );
   }
   private requestId = '';
   @ViewChild('confirmation') confirmation?: ElementRef<HTMLDialogElement>;
@@ -177,7 +212,12 @@ export class PlansComponent implements OnInit {
     this.requestId = p.requestId;
     await this.checkout();
   }
+  complimentaryOnly(): boolean {
+    const state = this.billing.state();
+    return state?.source === 'manual' && !state.hasStripeSubscription;
+  }
   async portal() {
+    if (this.complimentaryOnly()) return;
     this.busy.set(true);
     this.error.set('');
     try {

@@ -1,0 +1,166 @@
+<div
+  class="clock-input"
+  [class.disabled]="disabled"
+  [class.invalid]="invalid"
+  role="group"
+  [attr.aria-label]="label"
+  (paste)="paste($event)"
+>
+  <input
+    type="text"
+    inputmode="numeric"
+    maxlength="2"
+    placeholder="HH"
+    [value]="hour"
+    (input)="input('hour', $event)"
+    (blur)="blur('hour')"
+    (focus)="$any($event.target).select()"
+    [disabled]="disabled"
+    [attr.aria-label]="label + ' · Hora'"
+    [attr.aria-invalid]="invalid"
+  />
+  <span class="colon" aria-hidden="true">:</span>
+  <input
+    type="text"
+    inputmode="numeric"
+    maxlength="2"
+    placeholder="MM"
+    [value]="minute"
+    (input)="input('minute', $event)"
+    (blur)="blur('minute')"
+    (focus)="$any($event.target).select()"
+    [disabled]="disabled"
+    [attr.aria-label]="label + ' · Minutos'"
+    [attr.aria-invalid]="invalid"
+  />
+  <div class="period-toggle" role="group" [attr.aria-label]="label + ' · Periodo'">
+    @for (period of meridiems; track period) {
+      <button
+        type="button"
+        [class.active]="meridiem === period"
+        [attr.aria-pressed]="meridiem === period"
+        [disabled]="disabled"
+        (click)="setPeriod(period)"
+        [attr.aria-label]="label + ' · ' + period"
+      >
+        {{ period }}
+      </button>
+    }
+  </div>
+  <button
+    #clockTrigger
+    type="button"
+    class="clock-trigger"
+    (click)="openClock()"
+    [disabled]="disabled"
+    [attr.aria-label]="'Abrir reloj para ' + label"
+    aria-haspopup="dialog"
+    [attr.aria-expanded]="clockOpen"
+    [attr.aria-controls]="id"
+  >
+    <lucide-icon [img]="icons.Clock3" [size]="16" />
+  </button>
+</div>
+@if (invalid) {
+  <small class="input-error">Hora de 1 a 12 y minutos de 00 a 59.</small>
+}
+<dialog
+  #clockDialog
+  [id]="id"
+  class="clock-dialog"
+  [attr.aria-labelledby]="id + '-title'"
+  (cancel)="$event.preventDefault(); cancelClock()"
+  (click)="backdrop($event)"
+>
+  <header>
+    <div>
+      <span>ELEGIR HORARIO</span>
+      <h3 [id]="id + '-title'">{{ label }}</h3>
+    </div>
+    <button type="button" class="icon-button" (click)="cancelClock()" aria-label="Cerrar reloj">
+      <lucide-icon [img]="icons.X" [size]="19" />
+    </button>
+  </header>
+  <div class="time-display">
+    <div class="digital">
+      <button
+        type="button"
+        [class.current]="mode === 'hour'"
+        (click)="mode = 'hour'"
+        aria-label="Elegir hora"
+      >
+        {{ ('0' + draftHour).slice(-2) }}</button
+      ><span>:</span
+      ><button
+        type="button"
+        [class.current]="mode === 'minute'"
+        (click)="mode = 'minute'"
+        aria-label="Elegir minutos"
+      >
+        {{ ('0' + draftMinute).slice(-2) }}
+      </button>
+    </div>
+    <div class="dialog-period">
+      @for (period of meridiems; track period) {
+        <button
+          type="button"
+          [class.active]="draftMeridiem === period"
+          [attr.aria-pressed]="draftMeridiem === period"
+          (click)="draftMeridiem = period"
+        >
+          {{ period }}
+        </button>
+      }
+    </div>
+  </div>
+  <p class="dial-hint">
+    {{
+      mode === 'hour'
+        ? 'Toca la hora y después elige los minutos.'
+        : 'Toca los minutos en el reloj.'
+    }}
+  </p>
+  <div class="clock-face" (click)="dialClick($event)">
+    <span
+      class="hand"
+      [style.transform]="'translateX(-50%) rotate(' + angle + 'deg)'"
+      aria-hidden="true"
+    ></span
+    ><span class="pivot" aria-hidden="true"></span>
+    @for (tick of ticks; track tick.value) {
+      <button
+        type="button"
+        class="clock-tick"
+        [class.selected]="(mode === 'hour' ? draftHour : draftMinute) === tick.value"
+        [style.left.%]="tick.left"
+        [style.top.%]="tick.top"
+        [attr.aria-label]="tick.label + (mode === 'hour' ? ' horas' : ' minutos')"
+        (click)="pick(tick.value, $event)"
+      >
+        {{ tick.label }}
+      </button>
+    }
+  </div>
+  <div class="minute-adjust">
+    <button
+      type="button"
+      class="icon-button"
+      (click)="adjustMinute(-1)"
+      aria-label="Restar un minuto"
+    >
+      <lucide-icon [img]="icons.ChevronLeft" [size]="17" /></button
+    ><span>{{ ('0' + draftMinute).slice(-2) }} minutos</span
+    ><button
+      type="button"
+      class="icon-button"
+      (click)="adjustMinute(1)"
+      aria-label="Sumar un minuto"
+    >
+      <lucide-icon [img]="icons.ChevronRight" [size]="17" />
+    </button>
+  </div>
+  <footer>
+    <button type="button" class="cancel" (click)="cancelClock()">Cancelar</button
+    ><button type="button" class="confirm" (click)="confirmClock()">Usar horario</button>
+  </footer>
+</dialog>

@@ -138,10 +138,10 @@ export class DoctorRegisterComponent implements OnInit, OnDestroy {
 
   get passwordStrengthColor(): string {
     const p = this.passwordStrengthPercentage;
-    if (p <= 25) return 'bg-rose-500';
-    if (p <= 50) return 'bg-amber-500';
-    if (p <= 75) return 'bg-blue-500';
-    return 'bg-emerald-500';
+    if (p <= 25) return 'bg-blue-300';
+    if (p <= 50) return 'bg-brand-blue';
+    if (p <= 75) return 'bg-brand-indigo';
+    return 'bg-brand-teal';
   }
   // Reemplaza o asigna la especialidad única seleccionada
   agregarEspecialidad(code: string) {

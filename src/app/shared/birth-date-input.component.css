@@ -1,0 +1,204 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+.date-control {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 7px 8px 5px;
+  border: 1px solid var(--border-color);
+  background: var(--bg-primary);
+  border-radius: 13px;
+  min-height: 58px;
+  box-sizing: border-box;
+}
+.date-control:focus-within {
+  border-color: #43a6a8;
+  box-shadow: 0 0 0 3px #43a6a815;
+}
+.date-control.invalid {
+  border-color: #d86b62;
+}
+.date-control > label {
+  display: grid;
+  gap: 1px;
+  text-align: center;
+  min-width: 0;
+  flex: 1;
+  font-size: 9px;
+  font-weight: 750;
+  color: var(--text-muted);
+}
+.date-control > label.year {
+  flex: 1.7;
+}
+.date-control input {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  display: block;
+  height: 31px;
+  min-height: 31px;
+  border: 0 !important;
+  padding: 2px 3px !important;
+  outline: 0;
+  background: transparent;
+  color: var(--text-main);
+  text-align: center;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  appearance: none;
+  -webkit-appearance: none;
+  border-radius: 5px;
+}
+.date-control input::placeholder {
+  color: var(--text-muted);
+  opacity: 0.5;
+  font-size: 13px;
+}
+.separator {
+  color: var(--text-muted);
+  opacity: 0.65;
+  font-size: 20px;
+  margin-top: 10px;
+}
+.calendar-trigger,
+.icon {
+  display: inline-grid;
+  place-items: center;
+  border: 0;
+  border-radius: 10px;
+  color: var(--accent-color, #338c8e);
+  background: #43a6a812;
+  cursor: pointer;
+  padding: 8px;
+  flex-shrink: 0;
+}
+.calendar-trigger {
+  width: 38px;
+  height: 40px;
+  margin-left: 4px;
+}
+.date-hint {
+  display: block;
+  font-size: 10px;
+  font-weight: 400;
+  line-height: 1.6;
+  margin-top: 7px;
+  color: var(--text-muted);
+}
+.is-disabled {
+  opacity: 0.6;
+}
+.is-disabled input,
+.is-disabled button {
+  cursor: not-allowed;
+}
+.date-panel {
+  width: min(330px, calc(100vw - 24px));
+  box-sizing: border-box;
+  border: 1px solid var(--border-color);
+  border-radius: 20px;
+  background: var(--bg-secondary);
+  color: var(--text-main);
+  padding: 18px;
+  box-shadow: 0 20px 65px #07162b40;
+  font-family: inherit;
+}
+.date-panel header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  font-size: 14px;
+}
+.date-panel p {
+  font-size: 10px;
+  line-height: 1.6;
+  color: var(--text-muted);
+  margin: 9px 0 15px;
+}
+.selectors {
+  display: grid;
+  grid-template-columns: 1fr 1.25fr;
+  gap: 10px;
+}
+.selectors label {
+  display: grid;
+  gap: 5px;
+  color: var(--text-muted);
+  font-size: 10px;
+  font-weight: 750;
+}
+.selectors select {
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 40px;
+  padding: 9px 10px;
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  background: var(--bg-primary);
+  color: var(--text-main);
+  font-family: inherit;
+  font-size: 12px;
+}
+.month-navigation {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 14px 0 10px;
+}
+.month-navigation span {
+  font-size: 11px;
+  font-weight: 750;
+}
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+}
+.weekday {
+  text-align: center;
+  font-size: 9px;
+  font-weight: 750;
+  color: var(--text-muted);
+  padding: 5px 0;
+}
+.calendar-day {
+  min-width: 0;
+  height: 34px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--text-main);
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 650;
+  cursor: pointer;
+}
+.calendar-day:hover:not(:disabled) {
+  background: #43a6a81c;
+}
+.calendar-day.today {
+  border-color: #43a6a84d;
+}
+.calendar-day.selected {
+  background: var(--brand-gradient, linear-gradient(120deg, #3862d1, #338c8e));
+  color: white;
+}
+.calendar-day:disabled {
+  opacity: 0.25;
+  cursor: not-allowed;
+}
+.icon:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+button:focus-visible,
+select:focus-visible,
+input:focus-visible {
+  outline: 2px solid #43a6a8;
+  outline-offset: 2px;
+}

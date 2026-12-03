@@ -1,3 +1,4 @@
+import { PriceVisibilityService } from '../auth/price-visibility.service';
 import { TestBed } from '@angular/core/testing';
 import { AppointmentBillingComponent } from './appointment-billing.component';
 import { ClinicApiService } from './clinic-api.service';
@@ -11,7 +12,12 @@ describe('Appointment cost and payment', () => {
       })),
       mergeAppointment: vi.fn(),
     };
-    TestBed.configureTestingModule({ providers: [{ provide: ClinicApiService, useValue: api }] });
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: PriceVisibilityService, useValue: { visible: () => true } },
+        { provide: ClinicApiService, useValue: api },
+      ],
+    });
     component = TestBed.runInInjectionContext(() => new AppointmentBillingComponent());
     component.appointment = { date: '2026-11-17', time: '09:00', quotedCost: 500, amountPaid: 0 };
   });

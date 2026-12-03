@@ -7,6 +7,8 @@ import { SYNC_POLICY } from '../config/sync-policy';
 export type UsageModule = 'patients' | 'offices' | 'services' | 'employees';
 export interface Entitlements {
   active: boolean;
+  source?: string;
+  hasStripeSubscription?: boolean;
   planId: string;
   planName: string;
   status: string;

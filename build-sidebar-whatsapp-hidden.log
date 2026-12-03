@@ -1,0 +1,314 @@
+
+> beast-admin-angular@0.0.0 build:prod
+> ng build --configuration production --output-path dist/sidebar-whatsapp-hidden
+
+> Building...
+√ Building...
+Initial chunk files | Names                         |  Raw size | Estimated transfer size
+main-SBWYJTCA.js    | main                          |   1.93 MB |               374.72 kB
+chunk-US6XIRM6.js   | -                             | 283.52 kB |                64.78 kB
+chunk-U3K6OQDI.js   | -                             | 212.93 kB |                61.28 kB
+chunk-M65YYJVC.js   | -                             | 152.34 kB |                42.08 kB
+styles-RKFROA4U.css | styles                        | 134.99 kB |                15.58 kB
+chunk-6IZNOBGQ.js   | -                             |  52.03 kB |                10.14 kB
+chunk-VMGCAUAY.js   | -                             |  44.74 kB |                11.87 kB
+chunk-PUMVMDMI.js   | -                             |  20.16 kB |                 5.99 kB
+chunk-35ZFK2CE.js   | -                             |  10.78 kB |                 3.63 kB
+chunk-G2UTYAMT.js   | -                             |   5.70 kB |                 2.26 kB
+chunk-7ALWAUYM.js   | -                             |   4.66 kB |                 1.81 kB
+chunk-6B3VU2SO.js   | -                             |   1.81 kB |               785 bytes
+chunk-HZ6M6AS2.js   | -                             |   1.32 kB |               570 bytes
+chunk-6TUAE7C7.js   | -                             | 611 bytes |               611 bytes
+
+                    | Initial total                 |   2.86 MB |               596.10 kB
+
+Lazy chunk files    | Names                         |  Raw size | Estimated transfer size
+chunk-5X7W3YE7.js   | model-viewer                  |   1.06 MB |               248.26 kB
+chunk-PMPR2MQW.js   | jspdf-es-min                  | 404.63 kB |               109.95 kB
+chunk-55EBCRVJ.js   | html2canvas                   | 202.84 kB |                38.52 kB
+chunk-FYVMWFRO.js   | index-es                      | 159.05 kB |                46.98 kB
+chunk-NEBHUAWN.js   | pricing-catalog-component     |  32.53 kB |                 7.87 kB
+chunk-TMMPQVQO.js   | -                             |  31.76 kB |                10.86 kB
+chunk-VQCRUICC.js   | public-registration-component |  30.15 kB |                 8.50 kB
+chunk-5HUN2MPW.js   | purify-es                     |  28.46 kB |                 9.85 kB
+chunk-CCMZEVWE.js   | admin-subscriptions-component |  25.22 kB |                 6.60 kB
+chunk-7CKGVYMJ.js   | -                             |  19.54 kB |                 5.37 kB
+chunk-HISYTJC7.js   | notifications-page-component  |  15.30 kB |                 4.29 kB
+chunk-3DUNGGH3.js   | password-recovery-component   |  14.52 kB |                 4.15 kB
+chunk-QVXGSHNY.js   | payment-result-component      |  13.75 kB |                 3.59 kB
+chunk-WP3GB4KQ.js   | privacy-notice-component      |  10.21 kB |                 2.98 kB
+chunk-62LGIFSN.js   | browser                       | 900 bytes |               900 bytes
+...and 1 more lazy chunks files. Use "--verbose" to show all the files.
+
+Application bundle generation complete. [15.514 seconds] - 2026-11-30T04:10:27.461Z
+
+▲ [WARNING] NG8107: NG8107: The left side of this optional chain operation does not include 'null' or 'undefined' in its type, therefore the '?.' operator can be replaced with the '.' operator. Find more at https://v21.angular.dev/extended-diagnostics/NG8107 [plugin angular-compiler]
+
+    src/app/calendar/onboarding/calendar-practice-dialogs.component.html:620:39:
+      620 │ ... Cobrado: {{ appointment?.amountPaid ?? 0 | currency: 'MXN' : ...
+          ╵                              ~~~~~~~~~~
+
+  Warning occurs in the template of component CalendarPracticeDialogsComponent.
+
+    src/app/calendar/onboarding/calendar-practice-dialogs.component.ts:11:15:
+      11 │   templateUrl: './calendar-practice-dialogs.component.html',
+         ╵                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+
+▲ [WARNING] NG8107: NG8107: The left side of this optional chain operation does not include 'null' or 'undefined' in its type, therefore the '?.' operator can be replaced with the '.' operator. Find more at https://v21.angular.dev/extended-diagnostics/NG8107 [plugin angular-compiler]
+
+    src/app/calendar/onboarding/calendar-practice-dialogs.component.html:631:26:
+      631 │         @if (appointment?.finalCost !== null && appointment?.fina...
+          ╵                           ~~~~~~~~~
+
+  Warning occurs in the template of component CalendarPracticeDialogsComponent.
+
+    src/app/calendar/onboarding/calendar-practice-dialogs.component.ts:11:15:
+      11 │   templateUrl: './calendar-practice-dialogs.component.html',
+         ╵                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+
+▲ [WARNING] NG8107: NG8107: The left side of this optional chain operation does not include 'null' or 'undefined' in its type, therefore the '?.' operator can be replaced with the '.' operator. Find more at https://v21.angular.dev/extended-diagnostics/NG8107 [plugin angular-compiler]
+
+    src/app/calendar/onboarding/calendar-practice-dialogs.component.html:631:61:
+      631 │ ...nt?.finalCost !== null && appointment?.finalCost !== undefined) {
+          ╵                                           ~~~~~~~~~
+
+  Warning occurs in the template of component CalendarPracticeDialogsComponent.
+
+    src/app/calendar/onboarding/calendar-practice-dialogs.component.ts:11:15:
+      11 │   templateUrl: './calendar-practice-dialogs.component.html',
+         ╵                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+
+▲ [WARNING] NG8107: NG8107: The left side of this optional chain operation does not include 'null' or 'undefined' in its type, therefore the '?.' operator can be replaced with the '.' operator. Find more at https://v21.angular.dev/extended-diagnostics/NG8107 [plugin angular-compiler]
+
+    src/app/calendar/onboarding/calendar-practice-dialogs.component.html:633:33:
+      633 │ ... } @else if (appointment?.quotedCost !== null && appointment?....
+          ╵                              ~~~~~~~~~~
+
+  Warning occurs in the template of component CalendarPracticeDialogsComponent.
+
+    src/app/calendar/onboarding/calendar-practice-dialogs.component.ts:11:15:
+      11 │   templateUrl: './calendar-practice-dialogs.component.html',
+         ╵                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+
+▲ [WARNING] NG8107: NG8107: The left side of this optional chain operation does not include 'null' or 'undefined' in its type, therefore the '?.' operator can be replaced with the '.' operator. Find more at https://v21.angular.dev/extended-diagnostics/NG8107 [plugin angular-compiler]
+
+    src/app/calendar/onboarding/calendar-practice-dialogs.component.html:633:69:
+      633 │ ...?.quotedCost !== null && appointment?.quotedCost !== undefined) {
+          ╵                                          ~~~~~~~~~~
+
+  Warning occurs in the template of component CalendarPracticeDialogsComponent.
+
+    src/app/calendar/onboarding/calendar-practice-dialogs.component.ts:11:15:
+      11 │   templateUrl: './calendar-practice-dialogs.component.html',
+         ╵                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+
+▲ [WARNING] NG8113: QuickActionsComponent is not used within the template of HomeComponent [plugin angular-compiler]
+
+    src/app/home/home.component.ts:66:4:
+      66 │     QuickActionsComponent,
+         ╵     ~~~~~~~~~~~~~~~~~~~~~
+
+
+▲ [WARNING] NG8113: FloatingChatComponent is not used within the template of MainLayoutComponent [plugin angular-compiler]
+
+    src/app/main/main-layout.component.ts:125:4:
+      125 │     FloatingChatComponent,
+          ╵     ~~~~~~~~~~~~~~~~~~~~~
+
+
+▲ [WARNING] NG8113: PatientIntakeComponent is not used within the template of ListaPacientesComponent [plugin angular-compiler]
+
+    src/app/patient/patient-list/lista-pacientes.component.ts:73:4:
+      73 │     PatientIntakeComponent,
+         ╵     ~~~~~~~~~~~~~~~~~~~~~~
+
+
+▲ [WARNING] NG8113: Advanced3DViewerComponent is not used within the template of MedicalFollowupViewComponent [plugin angular-compiler]
+
+    src/app/profile/tabs/medical-followup-view.ts:30:4:
+      30 │     Advanced3DViewerComponent,
+         ╵     ~~~~~~~~~~~~~~~~~~~~~~~~~
+
+
+▲ [WARNING] NG8113: RouterOutlet is not used within the template of LayoutComponent [plugin angular-compiler]
+
+    src/app/sidemenu/layout.component.ts:23:12:
+      23 │   imports: [RouterOutlet, RouterLink, RouterLinkActive, LucideAngu...
+         ╵             ~~~~~~~~~~~~
+
+
+▲ [WARNING] src/app/planes/billing.css exceeded maximum budget. Budget 6.00 kB was not met by 1.51 kB with a total of 7.51 kB.
+
+
+▲ [WARNING] src/app/clinical/change-password.component.css exceeded maximum budget. Budget 6.00 kB was not met by 2.69 kB with a total of 8.69 kB.
+
+
+▲ [WARNING] src/app/profile/tabs/connected-devices.component.css exceeded maximum budget. Budget 6.00 kB was not met by 1.60 kB with a total of 7.60 kB.
+
+
+▲ [WARNING] src/app/recipes/prescription-document.component.css exceeded maximum budget. Budget 6.00 kB was not met by 884 bytes with a total of 6.88 kB.
+
+
+▲ [WARNING] src/app/clinical/clinical-identity.component.css exceeded maximum budget. Budget 6.00 kB was not met by 2.35 kB with a total of 8.35 kB.
+
+
+▲ [WARNING] src/app/recipes/prescription-composer.component.css exceeded maximum budget. Budget 6.00 kB was not met by 2.62 kB with a total of 8.62 kB.
+
+
+▲ [WARNING] src/app/admin-subscriptions/admin-subscriptions.component.css exceeded maximum budget. Budget 6.00 kB was not met by 748 bytes with a total of 6.75 kB.
+
+
+▲ [WARNING] src/app/main/main-layout.component.css exceeded maximum budget. Budget 6.00 kB was not met by 2.08 kB with a total of 8.08 kB.
+
+
+▲ [WARNING] src/app/calendar/google-calendar-connection.component.css exceeded maximum budget. Budget 6.00 kB was not met by 710 bytes with a total of 6.71 kB.
+
+
+▲ [WARNING] src/app/recipes/prescription-workspace.component.css exceeded maximum budget. Budget 6.00 kB was not met by 1.11 kB with a total of 7.11 kB.
+
+
+▲ [WARNING] src/app/consultorios/clinics-tab.component.css exceeded maximum budget. Budget 6.00 kB was not met by 3.31 kB with a total of 9.31 kB.
+
+
+▲ [WARNING] src/app/expediente/shared-followup/followup-workspace.component.css exceeded maximum budget. Budget 6.00 kB was not met by 3.73 kB with a total of 9.72 kB.
+
+
+▲ [WARNING] src/app/calendar/onboarding/calendar-practice-forms.css exceeded maximum budget. Budget 6.00 kB was not met by 1.22 kB with a total of 7.22 kB.
+
+
+▲ [WARNING] src/app/calendar/onboarding/calendar-onboarding.component.css exceeded maximum budget. Budget 6.00 kB was not met by 1.87 kB with a total of 7.87 kB.
+
+
+▲ [WARNING] src/app/profile/tabs/google-review-settings.component.css exceeded maximum budget. Budget 6.00 kB was not met by 309 bytes with a total of 6.31 kB.
+
+
+▲ [WARNING] src/app/patient-registration/public-registration.component.css exceeded maximum budget. Budget 6.00 kB was not met by 865 bytes with a total of 6.87 kB.
+
+
+▲ [WARNING] src/app/planes/pricing-catalog.component.css exceeded maximum budget. Budget 6.00 kB was not met by 723 bytes with a total of 6.72 kB.
+
+
+▲ [WARNING] src/app/expediente/baseFormPersonaldentification/patient-identification.component.css exceeded maximum budget. Budget 6.00 kB was not met by 1.36 kB with a total of 7.36 kB.
+
+
+▲ [WARNING] Module 'core-js/modules/es.promise.js' used by 'node_modules/canvg/lib/index.es.js' is not ESM
+
+  CommonJS or AMD dependencies can cause optimization bailouts.
+  For more information see: https://angular.dev/tools/cli/build#configuring-commonjs-dependencies
+
+
+▲ [WARNING] Module 'core-js/modules/es.string.match.js' used by 'node_modules/canvg/lib/index.es.js' is not ESM
+
+  CommonJS or AMD dependencies can cause optimization bailouts.
+  For more information see: https://angular.dev/tools/cli/build#configuring-commonjs-dependencies
+
+
+▲ [WARNING] Module 'core-js/modules/es.string.replace.js' used by 'node_modules/canvg/lib/index.es.js' is not ESM
+
+  CommonJS or AMD dependencies can cause optimization bailouts.
+  For more information see: https://angular.dev/tools/cli/build#configuring-commonjs-dependencies
+
+
+▲ [WARNING] Module 'core-js/modules/es.string.starts-with.js' used by 'node_modules/canvg/lib/index.es.js' is not ESM
+
+  CommonJS or AMD dependencies can cause optimization bailouts.
+  For more information see: https://angular.dev/tools/cli/build#configuring-commonjs-dependencies
+
+
+▲ [WARNING] Module 'core-js/modules/es.array.iterator.js' used by 'node_modules/canvg/lib/index.es.js' is not ESM
+
+  CommonJS or AMD dependencies can cause optimization bailouts.
+  For more information see: https://angular.dev/tools/cli/build#configuring-commonjs-dependencies
+
+
+▲ [WARNING] Module 'core-js/modules/web.dom-collections.iterator.js' used by 'node_modules/canvg/lib/index.es.js' is not ESM
+
+  CommonJS or AMD dependencies can cause optimization bailouts.
+  For more information see: https://angular.dev/tools/cli/build#configuring-commonjs-dependencies
+
+
+▲ [WARNING] Module 'core-js/modules/es.array.reduce.js' used by 'node_modules/canvg/lib/index.es.js' is not ESM
+
+  CommonJS or AMD dependencies can cause optimization bailouts.
+  For more information see: https://angular.dev/tools/cli/build#configuring-commonjs-dependencies
+
+
+▲ [WARNING] Module 'core-js/modules/es.string.ends-with.js' used by 'node_modules/canvg/lib/index.es.js' is not ESM
+
+  CommonJS or AMD dependencies can cause optimization bailouts.
+  For more information see: https://angular.dev/tools/cli/build#configuring-commonjs-dependencies
+
+
+▲ [WARNING] Module 'core-js/modules/es.string.split.js' used by 'node_modules/canvg/lib/index.es.js' is not ESM
+
+  CommonJS or AMD dependencies can cause optimization bailouts.
+  For more information see: https://angular.dev/tools/cli/build#configuring-commonjs-dependencies
+
+
+▲ [WARNING] Module 'raf' used by 'node_modules/canvg/lib/index.es.js' is not ESM
+
+  CommonJS or AMD dependencies can cause optimization bailouts.
+  For more information see: https://angular.dev/tools/cli/build#configuring-commonjs-dependencies
+
+
+▲ [WARNING] Module 'core-js/modules/es.string.trim.js' used by 'node_modules/canvg/lib/index.es.js' is not ESM
+
+  CommonJS or AMD dependencies can cause optimization bailouts.
+  For more information see: https://angular.dev/tools/cli/build#configuring-commonjs-dependencies
+
+
+▲ [WARNING] Module 'rgbcolor' used by 'node_modules/canvg/lib/index.es.js' is not ESM
+
+  CommonJS or AMD dependencies can cause optimization bailouts.
+  For more information see: https://angular.dev/tools/cli/build#configuring-commonjs-dependencies
+
+
+▲ [WARNING] Module 'core-js/modules/es.array.index-of.js' used by 'node_modules/canvg/lib/index.es.js' is not ESM
+
+  CommonJS or AMD dependencies can cause optimization bailouts.
+  For more information see: https://angular.dev/tools/cli/build#configuring-commonjs-dependencies
+
+
+▲ [WARNING] Module 'core-js/modules/es.string.includes.js' used by 'node_modules/canvg/lib/index.es.js' is not ESM
+
+  CommonJS or AMD dependencies can cause optimization bailouts.
+  For more information see: https://angular.dev/tools/cli/build#configuring-commonjs-dependencies
+
+
+▲ [WARNING] Module 'core-js/modules/es.array.reverse.js' used by 'node_modules/canvg/lib/index.es.js' is not ESM
+
+  CommonJS or AMD dependencies can cause optimization bailouts.
+  For more information see: https://angular.dev/tools/cli/build#configuring-commonjs-dependencies
+
+
+▲ [WARNING] Module 'core-js/modules/es.regexp.to-string.js' used by 'node_modules/canvg/lib/index.es.js' is not ESM
+
+  CommonJS or AMD dependencies can cause optimization bailouts.
+  For more information see: https://angular.dev/tools/cli/build#configuring-commonjs-dependencies
+
+
+▲ [WARNING] Module 'html2canvas' used by 'node_modules/jspdf/dist/jspdf.es.min.js' is not ESM
+
+  CommonJS or AMD dependencies can cause optimization bailouts.
+  For more information see: https://angular.dev/tools/cli/build#configuring-commonjs-dependencies
+
+
+▲ [WARNING] Module 'crypto-js' used by 'src/app/patient-registration/public-registration-api.service.ts' is not ESM
+
+  CommonJS or AMD dependencies can cause optimization bailouts.
+  For more information see: https://angular.dev/tools/cli/build#configuring-commonjs-dependencies
+
+
+▲ [WARNING] Module 'qrcode' used by 'src/app/patient-registration/registration-link.component.ts' is not ESM
+
+  CommonJS or AMD dependencies can cause optimization bailouts.
+  For more information see: https://angular.dev/tools/cli/build#configuring-commonjs-dependencies
+
+
+Output location: D:\GitHub\nexus-admin-nexo-salud\dist\sidebar-whatsapp-hidden
+

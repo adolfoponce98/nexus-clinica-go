@@ -1,0 +1,146 @@
+
+> beast-admin-angular@0.0.0 test
+> ng test --watch=false --include=src/app/admin-subscriptions/*.spec.ts --include=src/app/planes/*.spec.ts
+
+> Building...
+√ Building...
+Initial chunk files                                           | Names                                                      |  Raw size
+spec-app-planes-pricing-catalog.component.js                  | spec-app-planes-pricing-catalog.component                  |   3.77 MB | 
+chunk-TX2YITSD.js                                             | -                                                          | 427.92 kB | 
+styles.css                                                    | styles                                                     | 166.98 kB | 
+chunk-VURNRHKP.js                                             | -                                                          |  97.03 kB | 
+chunk-45MD6Y2C.js                                             | -                                                          |  70.95 kB | 
+chunk-ZUSD2JSZ.js                                             | -                                                          |  66.45 kB | 
+chunk-WQ4TFI2N.js                                             | -                                                          |  35.33 kB | 
+chunk-5JCRN7O5.js                                             | -                                                          |  29.07 kB | 
+chunk-6CEY6YLI.js                                             | -                                                          |  19.55 kB | 
+chunk-A7K552WV.js                                             | -                                                          |  13.45 kB | 
+chunk-V7LMIXJX.js                                             | -                                                          |   9.03 kB | 
+chunk-Z6CQAMIU.js                                             | -                                                          |   7.03 kB | 
+spec-app-planes-billing.service.js                            | spec-app-planes-billing.service                            |   5.98 kB | 
+chunk-JBWBLPNK.js                                             | -                                                          |   5.19 kB | 
+spec-app-planes-creation-access.service.js                    | spec-app-planes-creation-access.service                    |   4.79 kB | 
+spec-app-admin-subscriptions-admin-subscriptions.component.js | spec-app-admin-subscriptions-admin-subscriptions.component |   4.66 kB | 
+chunk-SZH6MBKE.js                                             | -                                                          |   4.22 kB | 
+spec-app-planes-planes.component.js                           | spec-app-planes-planes.component                           |   4.17 kB | 
+chunk-EBFCNRLS.js                                             | -                                                          |   1.50 kB | 
+chunk-BL3HHJXB.js                                             | -                                                          |   1.38 kB | 
+init-testbed.js                                               | init-testbed                                               |   1.21 kB | 
+vitest-mock-patch.js                                          | vitest-mock-patch                                          | 969 bytes | 
+
+                                                              | Initial total                                              |   4.75 MB
+
+Lazy chunk files                                              | Names                                                      |  Raw size
+chunk-O4QT2OI3.js                                             | public-registration-component                              |  83.53 kB | 
+chunk-X6DBJ2UG.js                                             | notifications-page-component                               |  42.72 kB | 
+chunk-6WYUQQU3.js                                             | password-recovery-component                                |  40.68 kB | 
+chunk-PSHCYXGO.js                                             | privacy-notice-component                                   |  27.79 kB | 
+chunk-UAC73FL7.js                                             | payment-result-component                                   |  27.74 kB | 
+chunk-7NIG4VSW.js                                             | -                                                          |  22.34 kB | 
+chunk-PYVUXHNZ.js                                             | pricing-catalog-component                                  | 266 bytes | 
+chunk-PPC5HORF.js                                             | admin-subscriptions-component                              | 244 bytes | 
+
+Application bundle generation complete. [12.479 seconds] - 2026-11-30T03:35:42.936Z
+
+▲ [WARNING] NG8107: NG8107: The left side of this optional chain operation does not include 'null' or 'undefined' in its type, therefore the '?.' operator can be replaced with the '.' operator. Find more at https://v21.angular.dev/extended-diagnostics/NG8107 [plugin angular-compiler]
+
+    src/app/calendar/onboarding/calendar-practice-dialogs.component.html:620:39:
+      620 │ ... Cobrado: {{ appointment?.amountPaid ?? 0 | currency: 'MXN' : ...
+          ╵                              ~~~~~~~~~~
+
+  Warning occurs in the template of component CalendarPracticeDialogsComponent.
+
+    src/app/calendar/onboarding/calendar-practice-dialogs.component.ts:11:15:
+      11 │   templateUrl: './calendar-practice-dialogs.component.html',
+         ╵                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+
+▲ [WARNING] NG8107: NG8107: The left side of this optional chain operation does not include 'null' or 'undefined' in its type, therefore the '?.' operator can be replaced with the '.' operator. Find more at https://v21.angular.dev/extended-diagnostics/NG8107 [plugin angular-compiler]
+
+    src/app/calendar/onboarding/calendar-practice-dialogs.component.html:631:26:
+      631 │         @if (appointment?.finalCost !== null && appointment?.fina...
+          ╵                           ~~~~~~~~~
+
+  Warning occurs in the template of component CalendarPracticeDialogsComponent.
+
+    src/app/calendar/onboarding/calendar-practice-dialogs.component.ts:11:15:
+      11 │   templateUrl: './calendar-practice-dialogs.component.html',
+         ╵                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+
+▲ [WARNING] NG8107: NG8107: The left side of this optional chain operation does not include 'null' or 'undefined' in its type, therefore the '?.' operator can be replaced with the '.' operator. Find more at https://v21.angular.dev/extended-diagnostics/NG8107 [plugin angular-compiler]
+
+    src/app/calendar/onboarding/calendar-practice-dialogs.component.html:631:61:
+      631 │ ...nt?.finalCost !== null && appointment?.finalCost !== undefined) {
+          ╵                                           ~~~~~~~~~
+
+  Warning occurs in the template of component CalendarPracticeDialogsComponent.
+
+    src/app/calendar/onboarding/calendar-practice-dialogs.component.ts:11:15:
+      11 │   templateUrl: './calendar-practice-dialogs.component.html',
+         ╵                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+
+▲ [WARNING] NG8107: NG8107: The left side of this optional chain operation does not include 'null' or 'undefined' in its type, therefore the '?.' operator can be replaced with the '.' operator. Find more at https://v21.angular.dev/extended-diagnostics/NG8107 [plugin angular-compiler]
+
+    src/app/calendar/onboarding/calendar-practice-dialogs.component.html:633:33:
+      633 │ ... } @else if (appointment?.quotedCost !== null && appointment?....
+          ╵                              ~~~~~~~~~~
+
+  Warning occurs in the template of component CalendarPracticeDialogsComponent.
+
+    src/app/calendar/onboarding/calendar-practice-dialogs.component.ts:11:15:
+      11 │   templateUrl: './calendar-practice-dialogs.component.html',
+         ╵                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+
+▲ [WARNING] NG8107: NG8107: The left side of this optional chain operation does not include 'null' or 'undefined' in its type, therefore the '?.' operator can be replaced with the '.' operator. Find more at https://v21.angular.dev/extended-diagnostics/NG8107 [plugin angular-compiler]
+
+    src/app/calendar/onboarding/calendar-practice-dialogs.component.html:633:69:
+      633 │ ...?.quotedCost !== null && appointment?.quotedCost !== undefined) {
+          ╵                                          ~~~~~~~~~~
+
+  Warning occurs in the template of component CalendarPracticeDialogsComponent.
+
+    src/app/calendar/onboarding/calendar-practice-dialogs.component.ts:11:15:
+      11 │   templateUrl: './calendar-practice-dialogs.component.html',
+         ╵                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+
+▲ [WARNING] NG8113: QuickActionsComponent is not used within the template of HomeComponent [plugin angular-compiler]
+
+    src/app/home/home.component.ts:66:4:
+      66 │     QuickActionsComponent,
+         ╵     ~~~~~~~~~~~~~~~~~~~~~
+
+
+▲ [WARNING] NG8113: FloatingChatComponent is not used within the template of MainLayoutComponent [plugin angular-compiler]
+
+    src/app/main/main-layout.component.ts:125:4:
+      125 │     FloatingChatComponent,
+          ╵     ~~~~~~~~~~~~~~~~~~~~~
+
+
+▲ [WARNING] NG8113: PatientIntakeComponent is not used within the template of ListaPacientesComponent [plugin angular-compiler]
+
+    src/app/patient/patient-list/lista-pacientes.component.ts:73:4:
+      73 │     PatientIntakeComponent,
+         ╵     ~~~~~~~~~~~~~~~~~~~~~~
+
+
+▲ [WARNING] NG8113: Advanced3DViewerComponent is not used within the template of MedicalFollowupViewComponent [plugin angular-compiler]
+
+    src/app/profile/tabs/medical-followup-view.ts:30:4:
+      30 │     Advanced3DViewerComponent,
+         ╵     ~~~~~~~~~~~~~~~~~~~~~~~~~
+
+
+
+ RUN  v4.1.2 D:/GitHub/nexus-admin-nexo-salud
+
+
+ Test Files  5 passed (5)
+      Tests  35 passed (35)
+   Start at  21:35:43
+   Duration  6.16s (transform 2.62s, setup 2.30s, import 4.32s, tests 355ms, environment 11.97s)
+

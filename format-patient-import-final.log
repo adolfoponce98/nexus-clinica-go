@@ -1,0 +1,7 @@
+src/app/patient-drafts/patient-draft.directive.spec.ts 84ms
+src/app/expediente/baseFormPersonaldentification/patient-identification.component.ts 73ms
+C:/Users/Adolfo/Documents/google_functions/nexus-clinq-go-functions/functions/domains/bookings/src/ia/patient-record-extraction-core.js 31ms
+C:/Users/Adolfo/Documents/google_functions/nexus-clinq-go-functions/functions/domains/bookings/src/ia/extractExpedient.js 10ms
+C:/Users/Adolfo/Documents/google_functions/nexus-clinq-go-functions/functions/domains/bookings/src/patients/record-identifiers.js 8ms
+C:/Users/Adolfo/Documents/google_functions/nexus-clinq-go-functions/functions/domains/bookings/src/patients/register-patient-core.js 22ms
+C:/Users/Adolfo/Documents/google_functions/nexus-clinq-go-functions/functions/test/patient-record-extraction.test.js 8ms

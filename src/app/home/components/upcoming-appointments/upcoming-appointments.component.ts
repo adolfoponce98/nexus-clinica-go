@@ -69,7 +69,7 @@ export class UpcomingAppointmentsComponent {
       if (item.date) {
         const [year, month, day] = item.date.split('-');
         const dateObj = new Date(parseInt(year), parseInt(month) - 1, parseInt(day));
-        formattedDate = dateObj.toLocaleDateString('es-ES', {
+        formattedDate = dateObj.toLocaleDateString('es-MX', {
           day: 'numeric',
           month: 'long',
           year: 'numeric',

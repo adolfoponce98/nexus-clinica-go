@@ -48,11 +48,14 @@
             <div class="overflow-hidden flex flex-col justify-center w-full">
               <div class="flex items-center">
                 <img
-                  src="assets/clinica-go-logo.svg"
+                  [src]="
+                    themeService.isDarkMode()
+                      ? 'assets/clinica-go-logo-dark.svg'
+                      : 'assets/clinica-go-logo.svg'
+                  "
                   alt="Clínica Go - Expediente Médico"
                   width="640"
                   height="180"
-                  [style.background-color]="themeService.isDarkMode() ? '#ffffff' : 'transparent'"
                   class="w-full h-auto object-contain rounded-xl"
                 />
               </div>
@@ -166,7 +169,7 @@
               *ngIf="permissions.can('employees')"
               routerLink="/employes"
               routerLinkActive="bg-brand-gradient shadow-lg shadow-blue-600/20 font-black"
-              [title]="isSidebarCollapsed ? 'Configuracion' : ''"
+              [title]="isSidebarCollapsed ? 'Configuración' : ''"
               class="flex items-center gap-3.5 px-3.5 py-3 rounded-2xl transition-all group"
               [style.color]="router.url === '/employes' ? '#ffffff' : 'var(--text-muted)'"
             >
@@ -175,7 +178,7 @@
                 class="w-5 h-5 shrink-0 group-hover:scale-110 transition-transform"
               ></lucide-icon>
               @if (!isSidebarCollapsed) {
-                <span class="text-xs uppercase tracking-wider truncate">Empleados</span>
+                <span class="text-xs uppercase tracking-wider truncate">Colaboradores</span>
               }
             </a>
             <!-- Consultorios -->
@@ -219,7 +222,7 @@
               *ngIf="permissions.can('config', 'read')"
               routerLink="/profile"
               routerLinkActive="bg-brand-gradient shadow-lg shadow-blue-600/20 font-black"
-              [title]="isSidebarCollapsed ? 'Configuracion' : ''"
+              [title]="isSidebarCollapsed ? 'Configuración' : ''"
               class="flex items-center gap-3.5 px-3.5 py-3 rounded-2xl transition-all group"
               [style.color]="router.url === '/profile' ? '#ffffff' : 'var(--text-muted)'"
             >
@@ -228,7 +231,7 @@
                 class="w-5 h-5 shrink-0 group-hover:scale-110 transition-transform"
               ></lucide-icon>
               @if (!isSidebarCollapsed) {
-                <span class="text-xs uppercase tracking-wider truncate">Configuracion</span>
+                <span class="text-xs uppercase tracking-wider truncate">Configuración</span>
               }
             </a>
 
@@ -347,7 +350,7 @@
                 </div>
               }
             </a>
-            <div *ngIf="permissions.can('calendar', 'read')">
+            <div *ngIf="showSidebarWhatsApp && permissions.can('calendar', 'read')">
               <!-- CONTENIDO INFERIOR: WIDGET DE BOT WHATSAPP Y AYUDA -->
               @if (!isSidebarCollapsed) {
                 <div class="space-y-3 pt-3 border-t" style="border-color: var(--border-color)">
@@ -530,7 +533,7 @@
               <span
                 class="text-xs font-bold truncate max-w-[160px]"
                 style="color: var(--text-main)"
-                >{{ selectedBranch || userData?.brancheInUser?.[0] || 'CONSULTORIO GENERAL' }}</span
+                >{{ selectedBranch || userData?.brancheInUser?.[0] || 'SIN CONSULTORIO' }}</span
               >
               <lucide-icon
                 [img]="ChevronRight"
@@ -557,6 +560,16 @@
 
         <!-- BLOQUE DERECHA: Buscador de Próximas Citas, Switch de Tema, Nueva Cita, Notificaciones y Perfil -->
         <div class="header-actions flex items-center gap-4">
+          <button
+            type="button"
+            (click)="contextHelp.replay()"
+            aria-label="Volver a ver las ayudas"
+            title="Volver a ver las ayudas"
+            class="flex items-center justify-center w-9 h-9 rounded-xl border transition-colors hover:text-teal-500"
+            style="border-color: var(--border-color); color: var(--text-muted)"
+          >
+            <lucide-icon [img]="HelpCircle" class="w-4 h-4" />
+          </button>
           <div class="flex items-center gap-3">
             <!-- 🔍 BUSCADOR DE PRÓXIMAS CITAS (Reemplaza al Bot de WhatsApp en el Header) -->
             <div class="header-search relative w-64">
@@ -951,7 +964,7 @@
                   class="w-full flex items-center justify-center gap-2 px-4 py-3 text-rose-400 hover:bg-rose-500/10 rounded-2xl transition-colors text-xs font-black uppercase tracking-wider cursor-pointer"
                 >
                   <lucide-icon [img]="LogOut" class="w-4 h-4"></lucide-icon>
-                  <span>Cerrar Sesión</span>
+                  <span>Cerrar sesión</span>
                 </button>
               </div>
             }
@@ -1142,7 +1155,7 @@
           class="text-lg font-black uppercase tracking-tight mb-0.5"
           style="color: var(--text-main)"
         >
-          ¿Cerrar Sesión?
+          ¿Cerrar sesión?
         </h3>
         <p class="text-xs font-medium" style="color: var(--text-muted)">
           Revisa el estatus actual de tu cuenta antes de salir.
@@ -1325,6 +1338,7 @@
                 "
                 appPermission="calendar:write"
               >
+                <option [value]="15">15 min</option>
                 <option [value]="30">30 min</option>
                 <option [value]="60">1 hr</option>
                 <option [value]="90">1:30 hr</option>
@@ -1338,7 +1352,7 @@
             <label
               class="text-[10px] font-black uppercase tracking-widest"
               style="color: var(--text-muted)"
-              >Nombre Completo del Paciente</label
+              >Nombre completo del paciente</label
             >
             <input
               [ngModel]="patientForm.name"
@@ -1401,7 +1415,7 @@
               <label
                 class="text-[10px] font-black uppercase tracking-widest"
                 style="color: var(--text-muted)"
-                >Correo Electrónico</label
+                >Correo electrónico</label
               >
               <input
                 [(ngModel)]="patientForm.email"
@@ -1472,9 +1486,9 @@
                       style="color: var(--text-main)"
                     >
                       <span>{{ s.nombre }}</span>
-                      <span class="text-[10px] font-semibold text-blue-500"
-                        >${{ s.precioFinal }}</span
-                      >
+                      <span class="text-[10px] font-semibold text-blue-500">{{
+                        prices.format(s.precioFinal)
+                      }}</span>
                     </div>
                   }
                 </div>
@@ -1573,6 +1587,9 @@
     class="app-dialog-overlay fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-in fade-in"
   >
     <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="first-office-title"
       class="appointment-booking-dialog border w-full max-w-lg rounded-[2.5rem] p-8 shadow-2xl relative space-y-6 text-left"
       style="
         background-color: var(--bg-secondary);
@@ -1580,15 +1597,29 @@
         color: var(--text-main);
       "
     >
+      <button
+        type="button"
+        (click)="showNoConsultoriosModal.set(false)"
+        class="absolute right-5 top-5 rounded-full p-2 cursor-pointer hover:opacity-75"
+        style="color: var(--text-muted); background: var(--bg-primary)"
+        aria-label="Cerrar aviso de consultorio"
+        title="Cerrar"
+      >
+        <lucide-icon [img]="icons.X" class="w-4 h-4" />
+      </button>
       <!-- Cabecera -->
-      <div class="flex items-center gap-3">
+      <div class="flex items-center gap-3 pr-8">
         <div
           class="w-12 h-12 bg-amber-500/10 text-amber-500 rounded-2xl flex items-center justify-center border border-amber-500/20 shrink-0"
         >
           <lucide-icon [img]="Store" class="w-6 h-6"></lucide-icon>
         </div>
         <div>
-          <h3 class="text-base font-black uppercase tracking-tight" style="color: var(--text-main)">
+          <h3
+            id="first-office-title"
+            class="text-base font-black uppercase tracking-tight"
+            style="color: var(--text-main)"
+          >
             Crea tu primer consultorio
           </h3>
           <p class="text-xs font-medium" style="color: var(--text-muted)">
@@ -1627,35 +1658,15 @@
             >
           </li>
         </ul>
-
-        <div
-          class="p-3.5 rounded-2xl border bg-amber-500/5 border-amber-500/20 text-amber-500 text-[11px] font-bold"
-        >
-          ⚠️ De lo contrario, si omites este paso, todas las citas y pacientes nuevos se registrarán
-          automáticamente en un consultorio por defecto ("Consultorio General").
-        </div>
       </div>
 
       <!-- Botones de Acción -->
       <div class="flex flex-col sm:flex-row gap-3 pt-2">
         <button
           type="button"
-          (click)="showNoConsultoriosModal.set(false)"
-          class="w-full sm:w-1/2 border py-2.5 rounded-2xl font-black uppercase tracking-widest text-xs transition-all cursor-pointer shadow-sm hover:opacity-80"
-          style="
-            background-color: var(--bg-primary);
-            border-color: var(--border-color);
-            color: var(--text-main);
-          "
-        >
-          Continuar con Consultorio General
-        </button>
-
-        <button
-          type="button"
           (click)="irACrearConsultorio()"
-          class="w-full sm:w-1/2 bg-brand-gradient hover:bg-brand-gradient-hover text-white py-2.5 rounded-2xl font-black uppercase tracking-widest text-xs transition-all cursor-pointer shadow-lg shadow-blue-600/20"
-          appPermission="calendar:write"
+          class="w-full bg-brand-gradient hover:bg-brand-gradient-hover text-white py-2.5 rounded-2xl font-black uppercase tracking-widest text-xs transition-all cursor-pointer shadow-lg shadow-blue-600/20"
+          appPermission="consultorios:write"
         >
           Crear Consultorio
         </button>
@@ -1733,7 +1744,7 @@
           <span
             class="text-[10px] font-black uppercase tracking-widest"
             style="color: var(--text-muted)"
-            >Correo Electrónico</span
+            >Correo electrónico</span
           >
           <p class="font-medium" style="color: var(--text-main)">
             {{ selectedAppointment().email || 'No registrado' }}
@@ -1826,3 +1837,5 @@
 <app-notification-toast />
 
 <app-check-in-reminders />
+
+<app-context-help />

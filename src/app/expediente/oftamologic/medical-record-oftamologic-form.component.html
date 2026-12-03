@@ -1,6 +1,12 @@
 <div
   class="min-h-screen bg-[var(--bg-primary)] text-[var(--text-main)] font-sans p-4 sm:p-5 space-y-4 max-w-full mx-auto transition-colors duration-300"
   [formGroup]="recordForm"
+  appPatientDraft
+  draftKind="patient-ophthalmology"
+  [draftTab]="activeTab()"
+  (draftTabChange)="activeTab.set($event)"
+  [draftExtra]="clinicalCore"
+  (draftExtraChange)="clinicalCore = $event"
 >
   <!-- ENCABEZADO Y PROGRESO GENERAL -->
   <div
@@ -116,11 +122,9 @@
                 <label class="text-[11px] font-bold text-[var(--text-muted)] uppercase"
                   >Fecha de Nacimiento</label
                 >
-                <input
-                  type="date"
+                <app-birth-date-input
                   formControlName="fechaNacimiento"
-                  class="w-full bg-[var(--bg-primary)] border border-[var(--border-color)] rounded-2xl px-3.5 py-2.5 text-xs text-[var(--text-main)] outline-none focus:border-sky-500"
-                  appPermission="records:write"
+                  [disabled]="!permissions.can('records', 'write')"
                 />
               </div>
 

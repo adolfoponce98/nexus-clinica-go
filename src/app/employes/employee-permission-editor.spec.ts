@@ -13,6 +13,7 @@ function setup() {
         useValue: {
           sessionRevision: () => 0,
           getSucursal: () => ({ idConsultorio: 'office-a' }),
+          getAllBranches: () => [{ idConsultorio: 'office-a' }],
           getSession: () => ({ email: 'owner', typeUser: 1 }),
         },
       },

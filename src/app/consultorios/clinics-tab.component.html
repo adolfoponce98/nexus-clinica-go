@@ -1,5 +1,4 @@
 <div class="office-page">
-  <app-plan-usage module="offices" />
   <header class="office-header">
     <div>
       <span class="eyebrow">TUS ESPACIOS DE ATENCIÓN</span>
@@ -7,6 +6,7 @@
       <p>Administra la información y el horario de los espacios donde atiendes a tus pacientes.</p>
     </div>
     @if (!selectedConsultorio()) {
+      <app-plan-usage module="offices" [compact]="true" [officeUpgrade]="true" />
       <button
         type="button"
         class="primary"
@@ -72,6 +72,38 @@
           }
         </div>
       </section>
+      @if (prices.isOwner()) {
+        <section class="office-panel">
+          <div class="flex items-center justify-between gap-4">
+            <div>
+              <h2 class="flex items-center gap-2">
+                <lucide-icon [img]="icons.Eye" [size]="18" />Privacidad de precios
+              </h2>
+              <p>
+                Mostrar los precios de servicios en mi sesión. Si lo desactivas, verás ***. Los
+                colaboradores nunca pueden consultar los precios.
+              </p>
+            </div>
+            <label class="relative inline-flex shrink-0 items-center cursor-pointer">
+              <input
+                type="checkbox"
+                role="switch"
+                aria-label="Mostrar precios de servicios al propietario"
+                [checked]="office.showServicePricesToOwner === true"
+                (change)="office.showServicePricesToOwner = $any($event.target).checked"
+                [disabled]="!canEdit || busy()"
+                class="peer sr-only"
+              />
+              <span
+                class="h-6 w-11 rounded-full bg-[var(--border-color)] peer-checked:bg-brand-teal peer-focus-visible:ring-2 peer-focus-visible:ring-blue-400 transition-colors"
+              ></span>
+              <span
+                class="absolute left-1 top-1 h-4 w-4 rounded-full bg-white transition-transform peer-checked:translate-x-5"
+              ></span>
+            </label>
+          </div>
+        </section>
+      }
       <app-office-hours-editor
         [value]="office.officeHours"
         (valueChange)="office.officeHours = $event"
@@ -317,10 +349,39 @@
 <dialog
   #feedbackDialog
   class="office-dialog feedback-dialog"
+  [class.feedback-success]="feedbackKind() !== 'notice'"
   aria-labelledby="office-feedback-title"
+  aria-describedby="office-feedback-message"
 >
-  <span class="section-icon"><lucide-icon [img]="icons.Building2" [size]="22" /></span>
-  <h2 id="office-feedback-title">Información del consultorio</h2>
-  <p>{{ feedback() }}</p>
-  <button type="button" class="primary" (click)="closeFeedback()">Entendido</button>
+  <span class="feedback-emblem">
+    <lucide-icon
+      [img]="feedbackKind() === 'notice' ? icons.Building2 : icons.ShieldCheck"
+      [size]="30"
+    />
+  </span>
+  <span class="feedback-eyebrow">{{
+    feedbackKind() === 'notice' ? 'Clínica Go' : 'Todo listo'
+  }}</span>
+  <h2 id="office-feedback-title">
+    {{
+      feedbackKind() === 'created'
+        ? '¡Tu consultorio está listo!'
+        : feedbackKind() === 'updated'
+          ? 'Consultorio actualizado'
+          : 'Información del consultorio'
+    }}
+  </h2>
+  <p id="office-feedback-message">{{ feedback() }}</p>
+  @if (feedbackKind() !== 'notice') {
+    <div class="feedback-next-steps">
+      <p>Ya puedes organizar la atención de tus pacientes desde este consultorio.</p>
+      <div class="feedback-capabilities">
+        <span><lucide-icon [img]="icons.Users" [size]="17" />Agregar pacientes</span>
+        <span><lucide-icon [img]="icons.Clock" [size]="17" />Agendar citas</span>
+      </div>
+    </div>
+  }
+  <button type="button" class="primary" (click)="closeFeedback()">
+    {{ feedbackKind() === 'notice' ? 'Entendido' : '¡Comenzar!' }}
+  </button>
 </dialog>

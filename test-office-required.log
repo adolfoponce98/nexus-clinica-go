@@ -1,0 +1,289 @@
+
+> beast-admin-angular@0.0.0 test
+> ng test --watch=false
+
+> Building...
+√ Building...
+Initial chunk files                                                                   | Names                                                                              |  Raw size
+chunk-QROGJQD3.js                                                                     | -                                                                                  | 725.59 kB | 
+chunk-JWZF2HNB.js                                                                     | -                                                                                  | 470.78 kB | 
+chunk-XOTRYYPW.js                                                                     | -                                                                                  | 283.19 kB | 
+chunk-6MZUCZZL.js                                                                     | -                                                                                  | 243.49 kB | 
+chunk-PHSSVNWF.js                                                                     | -                                                                                  | 207.19 kB | 
+chunk-LLUUSQMS.js                                                                     | -                                                                                  | 180.87 kB | 
+styles.css                                                                            | styles                                                                             | 163.09 kB | 
+chunk-57NS4PZR.js                                                                     | -                                                                                  | 121.02 kB | 
+chunk-JMMDOHRE.js                                                                     | -                                                                                  | 117.34 kB | 
+chunk-GDKTJXCE.js                                                                     | -                                                                                  |  97.03 kB | 
+chunk-4HAWCIIF.js                                                                     | -                                                                                  |  96.91 kB | 
+chunk-BLYV4E4L.js                                                                     | -                                                                                  |  91.06 kB | 
+chunk-QH7JY5DQ.js                                                                     | -                                                                                  |  86.55 kB | 
+chunk-L3CWTR7I.js                                                                     | -                                                                                  |  84.43 kB | 
+chunk-LWGDVLEL.js                                                                     | -                                                                                  |  81.99 kB | 
+chunk-R7PZOANR.js                                                                     | -                                                                                  |  81.27 kB | 
+chunk-PO5OHFKS.js                                                                     | -                                                                                  |  80.70 kB | 
+chunk-5OBKJJ4F.js                                                                     | -                                                                                  |  80.09 kB | 
+chunk-G5FIAGV3.js                                                                     | -                                                                                  |  77.86 kB | 
+chunk-Z7OSZUAO.js                                                                     | -                                                                                  |  77.22 kB | 
+chunk-VBXJRHH6.js                                                                     | -                                                                                  |  74.32 kB | 
+chunk-CKVJOMQI.js                                                                     | -                                                                                  |  66.39 kB | 
+chunk-M2CG3WJD.js                                                                     | -                                                                                  |  59.13 kB | 
+chunk-B5QP7XBU.js                                                                     | -                                                                                  |  57.90 kB | 
+chunk-XBKHN5PB.js                                                                     | -                                                                                  |  57.02 kB | 
+chunk-SYKPVNTH.js                                                                     | -                                                                                  |  53.18 kB | 
+chunk-HVQFVSPS.js                                                                     | -                                                                                  |  51.00 kB | 
+chunk-NWMVD4UX.js                                                                     | -                                                                                  |  48.91 kB | 
+chunk-2UJ4ERLO.js                                                                     | -                                                                                  |  45.09 kB | 
+chunk-T2W5LFAV.js                                                                     | -                                                                                  |  44.00 kB | 
+chunk-O5LPGPGW.js                                                                     | -                                                                                  |  40.89 kB | 
+chunk-X7SNFJ4E.js                                                                     | -                                                                                  |  40.62 kB | 
+chunk-Y2HNLGVM.js                                                                     | -                                                                                  |  39.44 kB | 
+chunk-WB7R6VOL.js                                                                     | -                                                                                  |  36.59 kB | 
+chunk-F6NUC3O5.js                                                                     | -                                                                                  |  36.56 kB | 
+chunk-2CSDJ47H.js                                                                     | -                                                                                  |  29.61 kB | 
+chunk-QAUJQ5XE.js                                                                     | -                                                                                  |  29.07 kB | 
+chunk-QRGKJHM4.js                                                                     | -                                                                                  |  28.28 kB | 
+chunk-C65CFHL3.js                                                                     | -                                                                                  |  27.07 kB | 
+spec-app-expediente-shared-followup-followup-workspace.component.js                   | spec-app-expediente-shared-followup-followup-workspace.component                   |  24.11 kB | 
+chunk-6LDDMEHO.js                                                                     | -                                                                                  |  22.84 kB | 
+chunk-6E5YLLWI.js                                                                     | -                                                                                  |  22.80 kB | 
+chunk-7NIG4VSW.js                                                                     | -                                                                                  |  22.34 kB | 
+chunk-WD6BRGKD.js                                                                     | -                                                                                  |  21.55 kB | 
+chunk-6WELFU7H.js                                                                     | -                                                                                  |  21.25 kB | 
+chunk-ZQWHURDC.js                                                                     | -                                                                                  |  16.78 kB | 
+chunk-QELA7C6X.js                                                                     | -                                                                                  |  15.12 kB | 
+spec-app-recipes-prescription-composer.component.js                                   | spec-app-recipes-prescription-composer.component                                   |  14.99 kB | 
+spec-app-calendar-calendar.component.js                                               | spec-app-calendar-calendar.component                                               |  14.50 kB | 
+chunk-V7YCIWY3.js                                                                     | -                                                                                  |  13.48 kB | 
+chunk-TCDF5NCV.js                                                                     | -                                                                                  |  13.37 kB | 
+chunk-ALFH3VIQ.js                                                                     | -                                                                                  |  13.34 kB | 
+chunk-3J6LBLN2.js                                                                     | -                                                                                  |  11.64 kB | 
+chunk-DGVHKVYK.js                                                                     | -                                                                                  |  11.16 kB | 
+chunk-ZLYOHVJT.js                                                                     | -                                                                                  |  11.07 kB | 
+spec-app-main-main-layout.component.js                                                | spec-app-main-main-layout.component                                                |  10.64 kB | 
+spec-app-auth-employee-data.js                                                        | spec-app-auth-employee-data                                                        |  10.52 kB | 
+chunk-PKFYV4W2.js                                                                     | -                                                                                  |  10.35 kB | 
+chunk-X73A5SHA.js                                                                     | -                                                                                  |   9.91 kB | 
+spec-app-expediente-baseFormPersonaldentification-patient-identification.component.js | spec-app-expediente-baseFormPersonaldentification-patient-identification.component |   9.83 kB | 
+chunk-AMH6Y2CD.js                                                                     | -                                                                                  |   9.25 kB | 
+spec-app-planes-pricing-catalog.component.js                                          | spec-app-planes-pricing-catalog.component                                          |   8.38 kB | 
+spec-app-auth-sync-gateway.service.js                                                 | spec-app-auth-sync-gateway.service                                                 |   8.17 kB | 
+spec-app-auth-permissions.js                                                          | spec-app-auth-permissions                                                          |   7.31 kB | 
+spec-app-auth-auth-session.service.js                                                 | spec-app-auth-auth-session.service                                                 |   7.28 kB | 
+spec-app-expediente-shared-followup-followup-utils.js                                 | spec-app-expediente-shared-followup-followup-utils                                 |   6.81 kB | 
+spec-app-reporting-check-in-reminders.component.js                                    | spec-app-reporting-check-in-reminders.component                                    |   6.71 kB | 
+spec-app-clinical-clinical-identity.component.js                                      | spec-app-clinical-clinical-identity.component                                      |   6.59 kB | 
+spec-app-consultorios-offices-loading.js                                              | spec-app-consultorios-offices-loading                                              |   6.53 kB | 
+spec-app-auth-sync-cache.js                                                           | spec-app-auth-sync-cache                                                           |   6.41 kB | 
+spec-app-planes-billing.service.js                                                    | spec-app-planes-billing.service                                                    |   6.29 kB | 
+chunk-TG2JOQJ2.js                                                                     | -                                                                                  |   6.22 kB | 
+spec-app-auth-office-sync.service.js                                                  | spec-app-auth-office-sync.service                                                  |   6.17 kB | 
+chunk-WRNZKIZ5.js                                                                     | -                                                                                  |   6.16 kB | 
+chunk-SO7BNCFC.js                                                                     | -                                                                                  |   6.15 kB | 
+chunk-KSQ4TPUY.js                                                                     | -                                                                                  |   6.00 kB | 
+chunk-GUDKXM3E.js                                                                     | -                                                                                  |   6.00 kB | 
+chunk-B55BQSGH.js                                                                     | -                                                                                  |   5.92 kB | 
+spec-app-calendar-google-calendar-connection.component.js                             | spec-app-calendar-google-calendar-connection.component                             |   5.73 kB | 
+spec-app-auth-session-http.interceptor.js                                             | spec-app-auth-session-http.interceptor                                             |   5.63 kB | 
+spec-app-calendar-onboarding-calendar-practice-dialogs.component.js                   | spec-app-calendar-onboarding-calendar-practice-dialogs.component                   |   5.60 kB | 
+spec-app-recipes-prescription-workspace.component.js                                  | spec-app-recipes-prescription-workspace.component                                  |   5.51 kB | 
+chunk-KWQZFH7B.js                                                                     | -                                                                                  |   5.50 kB | 
+spec-app-shared-directory-creation.js                                                 | spec-app-shared-directory-creation                                                 |   5.46 kB | 
+spec-app-auth-progressive-navigation.js                                               | spec-app-auth-progressive-navigation                                               |   5.27 kB | 
+chunk-5OW7IJY7.js                                                                     | -                                                                                  |   5.20 kB | 
+chunk-JBWBLPNK.js                                                                     | -                                                                                  |   5.19 kB | 
+spec-app-planes-creation-access.service.js                                            | spec-app-planes-creation-access.service                                            |   5.09 kB | 
+spec-app-profile-tabs-google-review-settings.component.js                             | spec-app-profile-tabs-google-review-settings.component                             |   5.08 kB | 
+chunk-KRD7EUH6.js                                                                     | -                                                                                  |   4.96 kB | 
+spec-app-recipes-physical-template-dialog.component.js                                | spec-app-recipes-physical-template-dialog.component                                |   4.93 kB | 
+spec-app-password-recovery-password-recovery.service.js                               | spec-app-password-recovery-password-recovery.service                               |   4.87 kB | 
+spec-app-home-home-loading.js                                                         | spec-app-home-home-loading                                                         |   4.79 kB | 
+spec-app-clinical-prescription-branding.component.js                                  | spec-app-clinical-prescription-branding.component                                  |   4.72 kB | 
+spec-app-planes-planes.component.js                                                   | spec-app-planes-planes.component                                                   |   4.47 kB | 
+spec-app-appointment-history-appointment-history.component.js                         | spec-app-appointment-history-appointment-history.component                         |   4.46 kB | 
+spec-app-home-current-appointment.component.js                                        | spec-app-home-current-appointment.component                                        |   4.23 kB | 
+chunk-SZH6MBKE.js                                                                     | -                                                                                  |   4.22 kB | 
+spec-app-auth-session-idle.service.js                                                 | spec-app-auth-session-idle.service                                                 |   4.00 kB | 
+chunk-IOWE6LRO.js                                                                     | -                                                                                  |   3.86 kB | 
+spec-app-patient-patient-list-patient-creation-access.js                              | spec-app-patient-patient-list-patient-creation-access                              |   3.77 kB | 
+spec-app-appointment-history-appointment-history.service.js                           | spec-app-appointment-history-appointment-history.service                           |   3.73 kB | 
+spec-app-patient-registration-public-registration.component.js                        | spec-app-patient-registration-public-registration.component                        |   3.72 kB | 
+chunk-LGVWVJSX.js                                                                     | -                                                                                  |   3.66 kB | 
+spec-app-recipes-prescription-document.component.js                                   | spec-app-recipes-prescription-document.component                                   |   3.63 kB | 
+spec-app-auth-local-notifications.service.js                                          | spec-app-auth-local-notifications.service                                          |   3.63 kB | 
+spec-app-scheduling-booking-date-picker.component.js                                  | spec-app-scheduling-booking-date-picker.component                                  |   3.56 kB | 
+spec-app-calendar-onboarding-calendar-onboarding.component.js                         | spec-app-calendar-onboarding-calendar-onboarding.component                         |   3.52 kB | 
+chunk-4RV36HMM.js                                                                     | -                                                                                  |   3.48 kB | 
+spec-app-patient-registration-registration-link.component.js                          | spec-app-patient-registration-registration-link.component                          |   3.46 kB | 
+spec-app-clinical-clinical-note-workflow.component.js                                 | spec-app-clinical-clinical-note-workflow.component                                 |   3.42 kB | 
+spec-app-employes-employee-permission-editor.js                                       | spec-app-employes-employee-permission-editor                                       |   3.18 kB | 
+spec-app-auth-office-preference.js                                                    | spec-app-auth-office-preference                                                    |   3.11 kB | 
+chunk-DJ4CLLBN.js                                                                     | -                                                                                  |   3.09 kB | 
+spec-app-profile-tabs-connected-devices.component.js                                  | spec-app-profile-tabs-connected-devices.component                                  |   3.07 kB | 
+spec-app-appointment-history-appointment-history.utils.js                             | spec-app-appointment-history-appointment-history.utils                             |   3.06 kB | 
+spec-app-clinical-clinical-document-view.component.js                                 | spec-app-clinical-clinical-document-view.component                                 |   3.05 kB | 
+chunk-XTIOYGJO.js                                                                     | -                                                                                  |   3.01 kB | 
+spec-app-appointments-appointment-patient.js                                          | spec-app-appointments-appointment-patient                                          |   2.93 kB | 
+spec-app-recipes-prescription-pdf.service.js                                          | spec-app-recipes-prescription-pdf.service                                          |   2.92 kB | 
+spec-app-reporting-report-export.js                                                   | spec-app-reporting-report-export                                                   |   2.90 kB | 
+spec-app-recipes-receta-medica.component.js                                           | spec-app-recipes-receta-medica.component                                           |   2.86 kB | 
+chunk-C26GFFYZ.js                                                                     | -                                                                                  |   2.85 kB | 
+chunk-XZ7LVLQF.js                                                                     | -                                                                                  |   2.85 kB | 
+spec-app-recipes-faithful-prescription-document.component.js                          | spec-app-recipes-faithful-prescription-document.component                          |   2.78 kB | 
+spec-app-patient-patient-detail-mapping.js                                            | spec-app-patient-patient-detail-mapping                                            |   2.55 kB | 
+chunk-4HGODO32.js                                                                     | -                                                                                  |   2.50 kB | 
+spec-app-expediente-oftamologic-medical-record-oftamologic-form.component.js          | spec-app-expediente-oftamologic-medical-record-oftamologic-form.component          |   2.49 kB | 
+spec-app-auth-office-requirement.service.js                                           | spec-app-auth-office-requirement.service                                           |   2.40 kB | 
+spec-app-reporting-check-in.utils.js                                                  | spec-app-reporting-check-in.utils                                                  |   2.33 kB | 
+spec-app-reporting-appointment-billing.component.js                                   | spec-app-reporting-appointment-billing.component                                   |   2.31 kB | 
+chunk-25VROA4I.js                                                                     | -                                                                                  |   2.31 kB | 
+spec-app-auth-notification-toast.component.js                                         | spec-app-auth-notification-toast.component                                         |   2.26 kB | 
+spec-app-config-environment-storage.js                                                | spec-app-config-environment-storage                                                |   2.23 kB | 
+spec-app-notifications-notification-dates.js                                          | spec-app-notifications-notification-dates                                          |   2.22 kB | 
+chunk-JDQM7CXH.js                                                                     | -                                                                                  |   2.16 kB | 
+chunk-QK7ECEWG.js                                                                     | -                                                                                  |   1.97 kB | 
+spec-app-scheduling-office-hours-editor.component.js                                  | spec-app-scheduling-office-hours-editor.component                                  |   1.91 kB | 
+chunk-R5CZNWHQ.js                                                                     | -                                                                                  |   1.89 kB | 
+chunk-KDYWC5JR.js                                                                     | -                                                                                  |   1.87 kB | 
+spec-app-app.js                                                                       | spec-app-app                                                                       |   1.84 kB | 
+spec-app-clinical-clinical-note-pdf.service.js                                        | spec-app-clinical-clinical-note-pdf.service                                        |   1.82 kB | 
+spec-app-auth-appointment-cache.js                                                    | spec-app-auth-appointment-cache                                                    |   1.80 kB | 
+spec-app-clinical-clinical-asset-dialog.component.js                                  | spec-app-clinical-clinical-asset-dialog.component                                  |   1.79 kB | 
+spec-app-employes-employee-permission-presets.js                                      | spec-app-employes-employee-permission-presets                                      |   1.72 kB | 
+spec-app-medicalUtilities-advanced-3d-viewer.component.js                             | spec-app-medicalUtilities-advanced-3d-viewer.component                             |   1.70 kB | 
+spec-app-scheduling-office-hours.js                                                   | spec-app-scheduling-office-hours                                                   |   1.64 kB | 
+spec-app-recipes-prescription-qr.component.js                                         | spec-app-recipes-prescription-qr.component                                         |   1.63 kB | 
+chunk-EBFCNRLS.js                                                                     | -                                                                                  |   1.50 kB | 
+spec-app-consultorios-office-card-details.component.js                                | spec-app-consultorios-office-card-details.component                                |   1.49 kB | 
+chunk-I6FQZ3GQ.js                                                                     | -                                                                                  |   1.38 kB | 
+chunk-3MUXCM4E.js                                                                     | -                                                                                  |   1.38 kB | 
+chunk-7TIRYNZX.js                                                                     | -                                                                                  |   1.37 kB | 
+spec-app-patient-registration-public-registration-api.service.js                      | spec-app-patient-registration-public-registration-api.service                      |   1.33 kB | 
+chunk-P3UCFCYV.js                                                                     | -                                                                                  |   1.31 kB | 
+chunk-ZBMJ3QX4.js                                                                     | -                                                                                  |   1.23 kB | 
+init-testbed.js                                                                       | init-testbed                                                                       |   1.21 kB | 
+chunk-5SU5CL2K.js                                                                     | -                                                                                  |   1.20 kB | 
+spec-app-config-api-urls.js                                                           | spec-app-config-api-urls                                                           |   1.16 kB | 
+spec-app-clinical-signature-pad.component.js                                          | spec-app-clinical-signature-pad.component                                          |   1.15 kB | 
+chunk-E7N6HHHQ.js                                                                     | -                                                                                  |   1.06 kB | 
+vitest-mock-patch.js                                                                  | vitest-mock-patch                                                                  | 969 bytes | 
+chunk-SX4FSJIT.js                                                                     | -                                                                                  | 796 bytes | 
+chunk-J7U4CVQZ.js                                                                     | -                                                                                  | 333 bytes | 
+chunk-DA6MIKG3.js                                                                     | -                                                                                  | 212 bytes | 
+chunk-U3ASSIHP.js                                                                     | -                                                                                  |  43 bytes | 
+
+                                                                                      | Initial total                                                                      |   5.01 MB
+
+Lazy chunk files                                                                      | Names                                                                              |  Raw size
+chunk-3A25OE3G.js                                                                     | notifications-page-component                                                       |  42.30 kB | 
+chunk-OLKDDWHK.js                                                                     | payment-result-component                                                           |  28.04 kB | 
+chunk-PSHCYXGO.js                                                                     | privacy-notice-component                                                           |  27.79 kB | 
+chunk-HN33UR5T.js                                                                     | pricing-catalog-component                                                          | 476 bytes | 
+chunk-U4NXWU6A.js                                                                     | public-registration-component                                                      | 394 bytes | 
+chunk-Z65MTSBB.js                                                                     | password-recovery-component                                                        | 330 bytes | 
+chunk-2JD3WX2L.js                                                                     | prescription-qr-component                                                          | 224 bytes | 
+
+Application bundle generation complete. [10.440 seconds] - 2026-11-26T05:24:04.658Z
+
+▲ [WARNING] NG8107: NG8107: The left side of this optional chain operation does not include 'null' or 'undefined' in its type, therefore the '?.' operator can be replaced with the '.' operator. Find more at https://v21.angular.dev/extended-diagnostics/NG8107 [plugin angular-compiler]
+
+    src/app/calendar/onboarding/calendar-practice-dialogs.component.html:620:39:
+      620 │ ... Cobrado: {{ appointment?.amountPaid ?? 0 | currency: 'MXN' : ...
+          ╵                              ~~~~~~~~~~
+
+  Warning occurs in the template of component CalendarPracticeDialogsComponent.
+
+    src/app/calendar/onboarding/calendar-practice-dialogs.component.ts:11:15:
+      11 │   templateUrl: './calendar-practice-dialogs.component.html',
+         ╵                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+
+▲ [WARNING] NG8107: NG8107: The left side of this optional chain operation does not include 'null' or 'undefined' in its type, therefore the '?.' operator can be replaced with the '.' operator. Find more at https://v21.angular.dev/extended-diagnostics/NG8107 [plugin angular-compiler]
+
+    src/app/calendar/onboarding/calendar-practice-dialogs.component.html:631:26:
+      631 │         @if (appointment?.finalCost !== null && appointment?.fina...
+          ╵                           ~~~~~~~~~
+
+  Warning occurs in the template of component CalendarPracticeDialogsComponent.
+
+    src/app/calendar/onboarding/calendar-practice-dialogs.component.ts:11:15:
+      11 │   templateUrl: './calendar-practice-dialogs.component.html',
+         ╵                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+
+▲ [WARNING] NG8107: NG8107: The left side of this optional chain operation does not include 'null' or 'undefined' in its type, therefore the '?.' operator can be replaced with the '.' operator. Find more at https://v21.angular.dev/extended-diagnostics/NG8107 [plugin angular-compiler]
+
+    src/app/calendar/onboarding/calendar-practice-dialogs.component.html:631:61:
+      631 │ ...nt?.finalCost !== null && appointment?.finalCost !== undefined) {
+          ╵                                           ~~~~~~~~~
+
+  Warning occurs in the template of component CalendarPracticeDialogsComponent.
+
+    src/app/calendar/onboarding/calendar-practice-dialogs.component.ts:11:15:
+      11 │   templateUrl: './calendar-practice-dialogs.component.html',
+         ╵                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+
+▲ [WARNING] NG8107: NG8107: The left side of this optional chain operation does not include 'null' or 'undefined' in its type, therefore the '?.' operator can be replaced with the '.' operator. Find more at https://v21.angular.dev/extended-diagnostics/NG8107 [plugin angular-compiler]
+
+    src/app/calendar/onboarding/calendar-practice-dialogs.component.html:633:33:
+      633 │ ... } @else if (appointment?.quotedCost !== null && appointment?....
+          ╵                              ~~~~~~~~~~
+
+  Warning occurs in the template of component CalendarPracticeDialogsComponent.
+
+    src/app/calendar/onboarding/calendar-practice-dialogs.component.ts:11:15:
+      11 │   templateUrl: './calendar-practice-dialogs.component.html',
+         ╵                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+
+▲ [WARNING] NG8107: NG8107: The left side of this optional chain operation does not include 'null' or 'undefined' in its type, therefore the '?.' operator can be replaced with the '.' operator. Find more at https://v21.angular.dev/extended-diagnostics/NG8107 [plugin angular-compiler]
+
+    src/app/calendar/onboarding/calendar-practice-dialogs.component.html:633:69:
+      633 │ ...?.quotedCost !== null && appointment?.quotedCost !== undefined) {
+          ╵                                          ~~~~~~~~~~
+
+  Warning occurs in the template of component CalendarPracticeDialogsComponent.
+
+    src/app/calendar/onboarding/calendar-practice-dialogs.component.ts:11:15:
+      11 │   templateUrl: './calendar-practice-dialogs.component.html',
+         ╵                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+
+▲ [WARNING] NG8113: QuickActionsComponent is not used within the template of HomeComponent [plugin angular-compiler]
+
+    src/app/home/home.component.ts:66:4:
+      66 │     QuickActionsComponent,
+         ╵     ~~~~~~~~~~~~~~~~~~~~~
+
+
+▲ [WARNING] NG8113: FloatingChatComponent is not used within the template of MainLayoutComponent [plugin angular-compiler]
+
+    src/app/main/main-layout.component.ts:121:4:
+      121 │     FloatingChatComponent,
+          ╵     ~~~~~~~~~~~~~~~~~~~~~
+
+
+▲ [WARNING] NG8113: PatientIntakeComponent is not used within the template of ListaPacientesComponent [plugin angular-compiler]
+
+    src/app/patient/patient-list/lista-pacientes.component.ts:70:4:
+      70 │     PatientIntakeComponent,
+         ╵     ~~~~~~~~~~~~~~~~~~~~~~
+
+
+▲ [WARNING] NG8113: Advanced3DViewerComponent is not used within the template of MedicalFollowupViewComponent [plugin angular-compiler]
+
+    src/app/profile/tabs/medical-followup-view.ts:30:4:
+      30 │     Advanced3DViewerComponent,
+         ╵     ~~~~~~~~~~~~~~~~~~~~~~~~~
+
+
+
+ RUN  v4.1.2 D:/GitHub/nexus-admin-nexo-salud
+
+
+ Test Files  73 passed (73)
+      Tests  365 passed (365)
+   Start at  23:24:05
+   Duration  7.13s (transform 10.31s, setup 13.31s, import 26.98s, tests 18.29s, environment 158.58s)
+

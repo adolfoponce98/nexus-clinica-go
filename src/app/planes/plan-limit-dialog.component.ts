@@ -74,12 +74,12 @@ export class PlanLimitDialogComponent {
           'Tu cuenta gratuita incluye 3 servicios. Para continuar agregando servicios a tu catálogo, contrata un plan.',
       },
       employees: {
-        label: 'empleados',
-        singular: 'un empleado',
-        title: 'Empleados activos',
+        label: 'colaboradores',
+        singular: 'un colaborador',
+        title: 'Colaboradores activos',
         icon: Users,
         message:
-          'Tu cuenta gratuita incluye 1 empleado activo. Para ampliar tu equipo y registrar más empleados, contrata un plan.',
+          'Tu cuenta gratuita incluye 1 colaborador activo. Para ampliar tu equipo y registrar más colaboradores, contrata un plan.',
       },
     }[this.data.module];
   }

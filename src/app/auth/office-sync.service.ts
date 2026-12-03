@@ -271,7 +271,7 @@ export class OfficeSyncService {
       if (data.idDoctor && data.idDoctor !== (session.idDoctor || session.email)) return;
       if (data.type === 'employee-login') {
         if (!session.idDoctor) {
-          this.ui.show(data.title || 'Empleado conectado', data.body || '');
+          this.ui.show(data.title || 'Colaborador conectado', data.body || '');
           this.updates.next('devices');
         }
         return;

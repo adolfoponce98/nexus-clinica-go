@@ -145,16 +145,6 @@
         } @empty {
           <p class="empty-reading">No registrado.</p>
         }
-        <dl class="reading-grid prognosis">
-          <div>
-            <dt>Pronóstico para la vida</dt>
-            <dd>{{ core.prognosisLife || 'No registrado' }}</dd>
-          </div>
-          <div>
-            <dt>Pronóstico para la función</dt>
-            <dd>{{ core.prognosisFunction || 'No registrado' }}</dd>
-          </div>
-        </dl>
       </section>
       @if (core.medications?.length) {
         <section class="reading-section">

@@ -60,6 +60,7 @@ export class BookingDatePickerComponent {
   @Input() date = '';
   @Input() office: any;
   @Input() duration = 60;
+  @Input() allowElapsedToday = false;
   @Input() disabled = false;
   @Output() dateChange = new EventEmitter<string>();
   opened = false;
@@ -82,7 +83,7 @@ export class BookingDatePickerComponent {
     return (
       date >= localDateKey() &&
       officeBookingSlots(this.office, date, this.duration).some(
-        (t: string) => new Date(date + 'T' + t).getTime() > Date.now(),
+        (t: string) => this.allowElapsedToday || new Date(date + 'T' + t).getTime() > Date.now(),
       )
     );
   }

@@ -1,4 +1,14 @@
-<div class="patient-workspace" [formGroup]="patientForm">
+<div
+  class="patient-workspace"
+  [formGroup]="patientForm"
+  appPatientDraft
+  [draftEnabled]="draftEnabled"
+  [draftTab]="activeSubTab()"
+  (draftTabChange)="activeSubTab.set($event)"
+>
+  @if (draftRecovery.error()) {
+    <p role="status" class="field-error">{{ draftRecovery.error() }}</p>
+  }
   <header class="workspace-header">
     <div class="workspace-heading">
       <span class="heading-icon"><lucide-icon [img]="icons.UserRound" [size]="23" /></span>
@@ -52,62 +62,75 @@
                     <span class="required" aria-hidden="true">*</span>
                   }
                 </label>
-                <div class="input-wrap">
-                  <lucide-icon [img]="field.icon" [size]="16" />
-                  @if (field.options) {
-                    <select
-                      [id]="'patient-' + field.key"
-                      [formControlName]="field.key"
-                      [attr.aria-invalid]="invalid(field.key)"
-                      [attr.aria-describedby]="invalid(field.key) ? 'error-' + field.key : null"
-                      appPermission="patients:write"
-                      [appPermissionDisabled]="
-                        field.key === 'state' && patientForm.get('country')?.value !== 'México'
-                      "
-                    >
-                      <option value="">
-                        {{
+                @if (field.type === 'date') {
+                  <app-birth-date-input
+                    [id]="'patient-' + field.key"
+                    [formControlName]="field.key"
+                    [maxDate]="today"
+                    [disabled]="!permissions.can('patients', 'write')"
+                  />
+                } @else {
+                  <div
+                    class="input-wrap"
+                    [class.has-select]="!!field.options"
+                    [class.has-textarea]="field.type === 'textarea'"
+                  >
+                    <lucide-icon [img]="field.icon" [size]="16" />
+                    @if (field.options) {
+                      <select
+                        [id]="'patient-' + field.key"
+                        [formControlName]="field.key"
+                        [attr.aria-invalid]="invalid(field.key)"
+                        [attr.aria-describedby]="invalid(field.key) ? 'error-' + field.key : null"
+                        appPermission="patients:write"
+                        [appPermissionDisabled]="
                           field.key === 'state' && patientForm.get('country')?.value !== 'México'
-                            ? 'Selecciona primero México'
-                            : 'Selecciona una opción'
-                        }}
-                      </option>
-                      @for (option of field.options; track option) {
-                        <option [value]="option">{{ option }}</option>
-                      }
-                    </select>
-                  } @else if (field.type === 'textarea') {
-                    <textarea
-                      [id]="'patient-' + field.key"
-                      [formControlName]="field.key"
-                      rows="3"
-                      maxlength="2000"
-                      placeholder="Agrega una observación si lo necesitas"
-                      appPermission="patients:write"
-                    ></textarea>
-                  } @else {
-                    <input
-                      [id]="'patient-' + field.key"
-                      [type]="field.type || 'text'"
-                      [attr.inputmode]="field.type === 'tel' ? 'numeric' : null"
-                      [attr.pattern]="field.type === 'tel' ? '[0-9]{10}' : null"
-                      (input)="normalizePhone(field.key, $event)"
-                      (paste)="pastePhone(field.key, $event)"
-                      [formControlName]="field.key"
-                      [placeholder]="
-                        field.placeholder ||
-                        (field.readonly ? 'Se calcula automáticamente' : field.label)
-                      "
-                      [attr.maxlength]="field.max || 2000"
-                      [attr.max]="field.type === 'date' ? today : null"
-                      [readonly]="!!field.readonly"
-                      [attr.aria-required]="field.required ? 'true' : null"
-                      [attr.aria-invalid]="invalid(field.key)"
-                      [attr.aria-describedby]="invalid(field.key) ? 'error-' + field.key : null"
-                      appPermission="patients:write"
-                    />
-                  }
-                </div>
+                        "
+                      >
+                        <option value="">
+                          {{
+                            field.key === 'state' && patientForm.get('country')?.value !== 'México'
+                              ? 'Selecciona primero México'
+                              : 'Selecciona una opción'
+                          }}
+                        </option>
+                        @for (option of field.options; track option) {
+                          <option [value]="option">{{ option }}</option>
+                        }
+                      </select>
+                    } @else if (field.type === 'textarea') {
+                      <textarea
+                        [id]="'patient-' + field.key"
+                        [formControlName]="field.key"
+                        rows="3"
+                        maxlength="2000"
+                        placeholder="Agrega una observación si lo necesitas"
+                        appPermission="patients:write"
+                      ></textarea>
+                    } @else {
+                      <input
+                        [id]="'patient-' + field.key"
+                        [type]="field.type || 'text'"
+                        [attr.inputmode]="field.type === 'tel' ? 'numeric' : null"
+                        [attr.pattern]="field.type === 'tel' ? '[0-9]{10}' : null"
+                        (input)="normalizePhone(field.key, $event)"
+                        (paste)="pastePhone(field.key, $event)"
+                        [formControlName]="field.key"
+                        [placeholder]="
+                          field.placeholder ||
+                          (field.readonly ? 'Se calcula automáticamente' : field.label)
+                        "
+                        [attr.maxlength]="field.max || 2000"
+                        [attr.max]="field.type === 'date' ? today : null"
+                        [readonly]="!!field.readonly"
+                        [attr.aria-required]="field.required ? 'true' : null"
+                        [attr.aria-invalid]="invalid(field.key)"
+                        [attr.aria-describedby]="invalid(field.key) ? 'error-' + field.key : null"
+                        appPermission="patients:write"
+                      />
+                    }
+                  </div>
+                }
                 @if (invalid(field.key)) {
                   <small class="field-error" [id]="'error-' + field.key">{{
                     fieldError(field.key)
@@ -327,14 +350,16 @@
         </button>
       }
     </div>
-    <button
-      type="button"
-      class="primary save-patient"
-      (click)="onSubmit()"
-      appPermission="patients:write"
-    >
-      <lucide-icon [img]="icons.Save" [size]="16" />Guardar datos del paciente
-    </button>
+    @if (showSaveButton) {
+      <button
+        type="button"
+        class="primary save-patient"
+        (click)="onSubmit()"
+        appPermission="patients:write"
+      >
+        <lucide-icon [img]="icons.Save" [size]="16" />Guardar datos del paciente
+      </button>
+    }
   </footer>
 </div>
 <dialog #validationDialog class="validation-dialog" aria-labelledby="patient-validation-title">

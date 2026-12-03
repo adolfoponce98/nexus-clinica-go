@@ -1,0 +1,29 @@
+src/app/profile/tabs/medical-followup-view.css 92ms (unchanged)
+src/app/profile/tabs/medical-followup-view.html 113ms (unchanged)
+src/app/profile/tabs/medical-followup-view.ts 51ms (unchanged)
+src/app/expediente/shared-followup/followup-visibility.service.ts 23ms
+src/app/expediente/shared-followup/followup-visibility.ts 19ms (unchanged)
+src/app/expediente/shared-followup/followup-context.component.css 14ms (unchanged)
+src/app/expediente/shared-followup/followup-context.component.html 20ms
+src/app/expediente/shared-followup/followup-context.component.ts 8ms
+src/app/expediente/shared-followup/followup-soap-layout.css 3ms (unchanged)
+src/app/expediente/shared-followup/followup-soap.component.html 28ms
+src/app/expediente/shared-followup/followup-soap.component.ts 5ms
+src/app/expediente/shared-followup/followup-vitals.component.css 10ms (unchanged)
+src/app/expediente/shared-followup/followup-vitals.component.html 32ms
+src/app/expediente/shared-followup/followup-vitals.component.spec.ts 6ms (unchanged)
+src/app/expediente/shared-followup/followup-vitals.component.ts 12ms
+src/app/expediente/shared-followup/specialty-fields.component.html 50ms
+src/app/expediente/shared-followup/specialty-fields.component.ts 13ms
+src/app/expediente/shared-followup/followup-workspace.component.html 111ms
+src/app/expediente/shared-followup/followup-workspace.component.ts 134ms
+src/app/expediente/dentist/follow/new/odontology-followup.component.html 9ms
+src/app/expediente/dermatology/follow/new/dermatology-followup.component.html 6ms
+src/app/expediente/general/follow/new/general-followup.component.html 7ms
+src/app/expediente/gynecology/follow/new/gynecology-followup.component.html 7ms
+src/app/expediente/nutrition/follow/new/nutrition-followup.component.html 7ms
+src/app/expediente/oftamologic/follow/new/ophthalmology-followup.component.html 6ms
+src/app/expediente/pediatrics/follow/new/pediatrics-followup.component.html 6ms
+src/app/expediente/physiotherapy/follow/new/physiotherapy-followup.component.html 7ms
+src/app/expediente/psychology/follow/new/psychology-followup.component.html 6ms
+src/app/expediente/traumatologic/follow/new/medical-followup.component.html 8ms

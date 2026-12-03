@@ -1,3 +1,4 @@
+import { ContextHelpDirective } from '../shared/context-help/context-help.directive';
 import { patientDetailFields } from './patient-detail-mapping';
 import { ClinicalPageSkeletonComponent } from '../shared/clinical-page-skeleton.component';
 import { PrescriptionComposerService } from '../recipes/prescription-composer.service';
@@ -39,6 +40,7 @@ import {
   selector: 'app-clinical-history',
   standalone: true,
   imports: [
+    ContextHelpDirective,
     ClinicalPageSkeletonComponent,
     PermissionDirective,
     CommonModule,

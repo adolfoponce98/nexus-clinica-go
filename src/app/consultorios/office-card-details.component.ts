@@ -1,3 +1,5 @@
+import { inject } from '@angular/core';
+import { PriceVisibilityService } from '../auth/price-visibility.service';
 import { Component, Input } from '@angular/core';
 import {
   LucideAngularModule,
@@ -21,6 +23,7 @@ import { normalizeOfficeHours } from '../scheduling/office-hours';
   styleUrl: './office-card-details.component.css',
 })
 export class OfficeCardDetailsComponent {
+  readonly prices = inject(PriceVisibilityService);
   @Input({ required: true }) office: any;
   readonly icons = {
     MapPin,
@@ -136,14 +139,12 @@ export class OfficeCardDetailsComponent {
     return rows
       .map((s: any) => ({
         name: this.text(s.nombre || s.name),
-        price: s.costo ?? s.precio ?? s.cost ?? s.price,
+        price: s.precioFinal ?? s.precioBase ?? s.costo ?? s.precio ?? s.cost ?? s.price,
       }))
       .filter((s: any) => s.name);
   }
   price(value: any) {
-    return value !== '' && value !== null && value !== undefined && Number.isFinite(Number(value))
-      ? new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN' }).format(Number(value))
-      : '';
+    return this.prices.format(value, this.office);
   }
   get schedule() {
     try {

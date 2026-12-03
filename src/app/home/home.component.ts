@@ -213,7 +213,7 @@ export class HomeComponent implements OnInit, OnDestroy {
       month: 'long',
       day: 'numeric',
     };
-    const fechaFormateada = new Date().toLocaleDateString('es-ES', options);
+    const fechaFormateada = new Date().toLocaleDateString('es-MX', options);
     return fechaFormateada.charAt(0).toUpperCase() + fechaFormateada.slice(1);
   }
 

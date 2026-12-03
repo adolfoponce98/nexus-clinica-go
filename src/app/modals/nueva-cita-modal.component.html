@@ -138,7 +138,7 @@
             <span
               class="text-xs font-black text-amber-400 bg-amber-500/10 px-2.5 py-0.5 rounded-xl border border-amber-500/20"
             >
-              ${{ selectedService.price | number }} • {{ selectedService.duration }} min
+              {{ prices.format(selectedService.price) }} • {{ selectedService.duration }} min
             </span>
           }
         </div>
@@ -189,7 +189,7 @@
                       >
                         <span class="text-blue-400 font-bold">{{ srv.category }}</span>
                         <span class="text-emerald-400 font-black"
-                          >${{ srv.price | number }} ({{ srv.duration }} min)</span
+                          >{{ prices.format(srv.price) }} ({{ srv.duration }} min)</span
                         >
                       </div>
                     </div>

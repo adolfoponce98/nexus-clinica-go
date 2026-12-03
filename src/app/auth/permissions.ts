@@ -10,7 +10,7 @@ export const PERMISSION_MODULES: Record<string, string> = {
   plans: 'Planes',
   finances: 'Finanzas y cobros',
   reports: 'Reportes y exportaciones',
-  employees: 'Empleados',
+  employees: 'Colaboradores',
   config: 'Configuración profesional',
   devices: 'Dispositivos conectados',
   nexusI: 'Herramientas de IA',

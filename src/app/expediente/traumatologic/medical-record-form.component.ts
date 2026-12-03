@@ -92,7 +92,7 @@ export class MedicalRecordFormComponent implements OnInit {
     const rawPayload = {
       idDoctor: idDoctor,
       idConsultorio: this.idConsultorio,
-      requestId: this.registrationRequestId,
+      requestId: this.identification?.draftRequestId || this.registrationRequestId,
       clinicalCore: formData.clinicalCore,
       especialidad: 'traumatologia',
       generalIdentificationData: {
@@ -157,6 +157,7 @@ export class MedicalRecordFormComponent implements OnInit {
             );
             if (!result.success)
               throw new Error(result.error || 'No se pudo registrar el expediente.');
+            this.identification?.completeDraft();
             this.savedRecordNumber.set(result.numeroDeExpediente || '');
             const warning = await this.appointmentContext.recordCreated(result, this.idConsultorio);
             this.successMessage.set(

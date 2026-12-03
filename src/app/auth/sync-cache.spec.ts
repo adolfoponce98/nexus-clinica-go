@@ -173,4 +173,59 @@ describe('Versioned local query cache', () => {
         .clientLastUpdate,
     ).toBeUndefined();
   });
+  it('requests a fresh clinical record when cached attachment links expire even if the document version is unchanged', () => {
+    const body = encode({ idConsultorio: 'a', idPaciente: 'p1' });
+    const original = prepareSync(API_URLS.GETPATIENTEXPEDIENT, body);
+    finishSync(
+      original,
+      encode({
+        success: true,
+        lastUpdated: '2026-11-18T10:00:00Z',
+        patient: {
+          followUps: [
+            {
+              attachedImagesUrls: [
+                {
+                  storagePath: 'patients/p1/photo.png',
+                  url: 'https://storage.googleapis.com/bucket/patients/p1/photo.png?X-Goog-Date=20200101T000000Z&X-Goog-Expires=604800',
+                },
+              ],
+            },
+          ],
+        },
+      }),
+    );
+    expect(
+      decode(prepareSync(API_URLS.GETPATIENTEXPEDIENT, body).body).clientLastUpdate,
+    ).toBeUndefined();
+  });
+  it('keeps the version-only query while clinical attachment access remains valid', () => {
+    const body = encode({ idConsultorio: 'a', idPaciente: 'p1' });
+    const original = prepareSync(API_URLS.GETPATIENTEXPEDIENT, body);
+    const stamp = new Date()
+      .toISOString()
+      .replace(/[-:]/g, '')
+      .replace(/\.\d{3}Z$/, 'Z');
+    finishSync(
+      original,
+      encode({
+        success: true,
+        lastUpdated: '2026-11-18T10:00:00Z',
+        patient: {
+          followUps: [
+            {
+              attachedImagesUrls: [
+                {
+                  url: `https://storage.googleapis.com/bucket/patients/p1/photo.png?X-Goog-Date=${stamp}&X-Goog-Expires=604800`,
+                },
+              ],
+            },
+          ],
+        },
+      }),
+    );
+    expect(decode(prepareSync(API_URLS.GETPATIENTEXPEDIENT, body).body).clientLastUpdate).toBe(
+      '2026-11-18T10:00:00Z',
+    );
+  });
 });

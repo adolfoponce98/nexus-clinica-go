@@ -1,3 +1,8 @@
+import {
+  EmployeeAccessDialogComponent,
+  EmployeeAccess,
+  employeeAccessOffices,
+} from './employee-access-dialog.component';
 import { CreationAccessService } from '../planes/creation-access.service';
 import { DirectorySkeletonComponent } from '../shared/directory-skeleton.component';
 import { PermissionService } from '../auth/permission.service';
@@ -79,6 +84,7 @@ interface Empleado {
   selector: 'app-employees-tab',
   standalone: true,
   imports: [
+    EmployeeAccessDialogComponent,
     DirectorySkeletonComponent,
     PlanUsageComponent,
     PermissionDirective,
@@ -163,7 +169,7 @@ export class EmployeesComponent implements OnInit {
   readonly permissionGroups = [
     {
       title: 'Menús del sistema',
-      description: 'Sin permiso de lectura, el menú no aparecerá en la sesión del empleado.',
+      description: 'Sin permiso de lectura, el menú no aparecerá en la sesión del colaborador.',
       modules: this.modulesList.filter((module) => this.mainMenuKeys.includes(module.key)),
     },
     {
@@ -237,6 +243,7 @@ export class EmployeesComponent implements OnInit {
     message: string;
     type: 'success' | 'error';
     onClose?: () => void;
+    access?: EmployeeAccess;
   }>({
     isOpen: false,
     title: '',
@@ -377,7 +384,7 @@ export class EmployeesComponent implements OnInit {
 
       const jsonRes = await response.json();
       if (!response.ok) {
-        throw new Error(jsonRes.error || 'Error al obtener los empleados.');
+        throw new Error(jsonRes.error || 'Error al obtener los colaboradores.');
       }
 
       const bytes = CryptoJS.AES.decrypt(jsonRes.encryptedData, this.ENCRYPTION_KEY);
@@ -391,7 +398,7 @@ export class EmployeesComponent implements OnInit {
         this.empleados.set(empleadosMapeados);
       }
     } catch (err) {
-      console.error('Error al cargar empleados:', err);
+      console.error('Error al cargar colaboradores:', err);
     } finally {
       this.isLoading.set(false);
     }
@@ -457,21 +464,16 @@ export class EmployeesComponent implements OnInit {
     this.cargarEmpleados();
   }
 
-  restaurarPassword() {
-    const emp = this.selectedEmpleado();
-    if (emp) {
-      this.selectedEmpleado.set({ ...emp, password: 'GENERAR_TEMPORAL' });
-      this.dialogModal.set({
-        isOpen: true,
-        title: 'Restablecer acceso',
-        message:
-          'Al guardar se generará una contraseña temporal única. El empleado deberá cambiarla al iniciar sesión.',
-        type: 'success',
-      });
-    }
+  async restaurarPassword() {
+    if (this.isSaving() || !this.permissions.can('employees', 'write')) return;
+    const selected = this.selectedEmpleado();
+    const stored = this.empleados().find((employee) => employee.id === selected?.id);
+    if (!stored?.id) return;
+    await this.guardarEmpleado(true, stored);
   }
 
-  async guardarEmpleado() {
+  async guardarEmpleado(resetPassword = false, employeeOverride?: Empleado) {
+    if (this.isSaving() || !this.permissions.can('employees', 'write')) return;
     try {
       const sessionData = this.authService.getSession();
       const jwtToken = sessionData?.sessionToken;
@@ -486,7 +488,7 @@ export class EmployeesComponent implements OnInit {
         return;
       }
 
-      const empActual = this.selectedEmpleado();
+      const empActual = employeeOverride || this.selectedEmpleado();
       if (!empActual) return;
 
       if (!empActual.name.trim() || !empActual.email.trim() || !empActual.role) {
@@ -505,7 +507,7 @@ export class EmployeesComponent implements OnInit {
           isOpen: true,
           title: 'Sucursal Requerida',
           message:
-            'Debes seleccionar al menos un consultorio o sucursal para asignar a este empleado.',
+            'Debes seleccionar al menos un consultorio o sucursal para asignar a este colaborador.',
           type: 'error',
         });
         return;
@@ -519,7 +521,7 @@ export class EmployeesComponent implements OnInit {
         email: empActual.email,
         phone: empActual.phone,
         role: empActual.role,
-        resetPassword: !!empActual.password,
+        resetPassword: resetPassword || !!empActual.password,
         consultoriosIds: empActual.consultoriosIds,
         permissions: normalizePermissions(empActual.permissions),
       };
@@ -542,31 +544,49 @@ export class EmployeesComponent implements OnInit {
 
       const jsonRes = await response.json();
       if (!response.ok) {
-        throw new Error(jsonRes.error || 'Error al guardar el empleado.');
+        throw new Error(jsonRes.error || 'Error al guardar el colaborador.');
       }
 
       const bytes = CryptoJS.AES.decrypt(jsonRes.encryptedData, this.ENCRYPTION_KEY);
       const decryptedData = JSON.parse(bytes.toString(CryptoJS.enc.Utf8));
 
       if (!decryptedData.success) {
-        throw new Error(decryptedData.error || 'No se pudo completar el registro del empleado.');
+        throw new Error(decryptedData.error || 'No se pudo completar el registro del colaborador.');
       }
 
       // 🌟 Abrir diálogo de éxito y programar regreso al listado al cerrar
       this.dialogModal.set({
         isOpen: true,
-        title: '¡Guardado Exitoso!',
-        message: decryptedData.temporaryPassword
-          ? `Contraseña temporal: ${decryptedData.temporaryPassword}\nCompártela de forma privada. Solo se muestra ahora y debe cambiarse en el primer acceso.`
-          : 'El empleado, sus consultorios y permisos se guardaron.',
+        title: resetPassword ? 'Contraseña restablecida' : '¡Guardado exitoso!',
+        message: 'El colaborador, sus consultorios y permisos se guardaron.',
+        ...(decryptedData.temporaryPassword
+          ? {
+              access: {
+                name: empActual.name,
+                email: empActual.email,
+                password: decryptedData.temporaryPassword,
+                offices: employeeAccessOffices(empActual.consultoriosIds, [
+                  ...this.availableBranches,
+                  ...(this.authService.getAllBranches() || []),
+                  this.authService.getSucursal(),
+                ]),
+              },
+            }
+          : {}),
         type: 'success',
         onClose: () => {
-          this.selectedEmpleado.set(null);
-          this.cargarEmpleados();
+          if (resetPassword) {
+            this.selectedEmpleado.update((employee) =>
+              employee ? { ...employee, password: '' } : employee,
+            );
+          } else {
+            this.selectedEmpleado.set(null);
+            this.cargarEmpleados();
+          }
         },
       });
     } catch (err: any) {
-      console.error('Error al guardar empleado:', err);
+      console.error('Error al guardar colaborador:', err);
       this.dialogModal.set({
         isOpen: true,
         title: 'Error de Servidor',
@@ -599,8 +619,8 @@ export class EmployeesComponent implements OnInit {
       action === 'permanent'
         ? 'Eliminar definitivamente sus accesos y cerrar sus sesiones'
         : action === 'reactivate'
-          ? 'Reactivar este empleado'
-          : 'Deshabilitar al empleado y cerrar sus sesiones';
+          ? 'Reactivar este colaborador'
+          : 'Deshabilitar al colaborador y cerrar sus sesiones';
     if (!confirm(label + '?')) return;
     this.isSaving.set(true);
     try {

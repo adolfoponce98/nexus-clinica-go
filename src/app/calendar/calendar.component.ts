@@ -1,3 +1,6 @@
+import { A11yModule } from '@angular/cdk/a11y';
+import { PriceVisibilityService } from '../auth/price-visibility.service';
+import { OfficeRequirementService } from '../auth/office-requirement.service';
 import { GoogleCalendarConnectionComponent } from './google-calendar-connection.component';
 import { CalendarSkeletonComponent } from './calendar-skeleton.component';
 import { OfficeSyncService } from '../auth/office-sync.service';
@@ -70,6 +73,7 @@ interface PatientAppointment {
   selector: 'app-calendar-view',
   standalone: true,
   imports: [
+    A11yModule,
     GoogleCalendarConnectionComponent,
     CalendarSkeletonComponent,
     CalendarOnboardingComponent,
@@ -82,8 +86,11 @@ interface PatientAppointment {
     AppointmentBillingComponent,
   ],
   templateUrl: './calendar.component.html',
+  styleUrl: './calendar.component.css',
 })
 export class CalendarComponent implements OnInit, OnDestroy {
+  readonly prices = inject(PriceVisibilityService);
+  private readonly officeRequirement = inject(OfficeRequirementService);
   private readonly permissions = inject(PermissionService);
   private readonly officeSync = inject(OfficeSyncService);
   private cdr = inject(ChangeDetectorRef);
@@ -227,10 +234,7 @@ export class CalendarComponent implements OnInit, OnDestroy {
   canBookDay(date: string) {
     this.bookingClock();
     return (
-      !this.isPastBookingDay(date) &&
-      officeBookingSlots(this.bookingOffice, date, 15).some(
-        (time: string) => new Date(date + 'T' + time).getTime() > Date.now(),
-      )
+      !this.isPastBookingDay(date) && officeBookingSlots(this.bookingOffice, date, 15).length > 0
     );
   }
 
@@ -251,15 +255,67 @@ export class CalendarComponent implements OnInit, OnDestroy {
     return !parseLocalDate(date) || date < localDateKey();
   }
 
-  canBookSlot(date: string, hour: string): boolean {
+  private approvedPastSlot = '';
+  readonly pendingPastBooking = signal<{
+    date: string;
+    time: string;
+    action: 'open' | 'select' | 'save';
+  } | null>(null);
+
+  isElapsedSlot(date: string, hour: string): boolean {
+    const time = normalizedTime(hour);
+    return (
+      !!time && date === localDateKey() && new Date(`${date}T${time}:00`).getTime() <= Date.now()
+    );
+  }
+
+  canStartBookingSlot(date: string, hour: string): boolean {
     this.bookingClock();
     const time = normalizedTime(hour);
     return (
-      !!parseLocalDate(date) &&
+      !this.isPastBookingDay(date) &&
       !!time &&
-      new Date(`${date}T${time}:00`).getTime() > Date.now() &&
+      isOfficeBookingAllowed(this.bookingOffice, date, time, 15)
+    );
+  }
+
+  canSelectBookingSlot(date: string, hour: string): boolean {
+    this.bookingClock();
+    const time = normalizedTime(hour);
+    return (
+      !this.isPastBookingDay(date) &&
+      !!time &&
       isOfficeBookingAllowed(this.bookingOffice, date, time, this.selectedDurationMinutes)
     );
+  }
+
+  canBookSlot(date: string, hour: string): boolean {
+    const time = normalizedTime(hour);
+    return (
+      this.canSelectBookingSlot(date, hour) &&
+      (!this.isElapsedSlot(date, hour) || this.approvedPastSlot === `${date}|${time}`)
+    );
+  }
+
+  cancelPastBooking(): void {
+    this.pendingPastBooking.set(null);
+  }
+
+  confirmPastBooking(): void {
+    const pending = this.pendingPastBooking();
+    this.pendingPastBooking.set(null);
+    if (
+      !pending ||
+      !this.permissions.can('calendar', 'write') ||
+      !this.canSelectBookingSlot(pending.date, pending.time)
+    )
+      return;
+    this.approvedPastSlot = `${pending.date}|${normalizedTime(pending.time)}`;
+    if (pending.action === 'open') this.openAppointmentModal(pending.date, pending.time, true);
+    else if (pending.date === this.targetDate && this.showAppointmentModal) {
+      if (pending.action === 'save') void this.saveAppointment();
+      else this.selectModalHour(pending.time);
+    }
   }
 
   canSaveBookingTime(): boolean {
@@ -273,10 +329,14 @@ export class CalendarComponent implements OnInit, OnDestroy {
 
   selectModalHour(time: string): void {
     if (
-      !this.canBookSlot(this.targetDate, time) ||
+      !this.canSelectBookingSlot(this.targetDate, time) ||
       !this.availableTimeSlots.some((slot) => slot.time === time && slot.available)
     )
       return;
+    if (this.selectedModalHour !== time && !this.canBookSlot(this.targetDate, time)) {
+      this.pendingPastBooking.set({ date: this.targetDate, time, action: 'select' });
+      return;
+    }
     this.selectedModalHour = this.selectedModalHour === time ? '' : time;
     this.bookingTimeError.set('');
   }
@@ -392,14 +452,28 @@ export class CalendarComponent implements OnInit, OnDestroy {
   }
 
   // 🔄 Cargar servicios de la sucursal activa al abrir cualquier modal de cita
-  openAppointmentModal(dateStr: string, hour?: string) {
+  openAppointmentModal(dateStr: string, hour?: string, confirmed = false) {
+    if (!this.officeRequirement.requireOffice()) return;
     if (!this.permissions.can('calendar', 'write')) return;
-    if (!this.canBookDay(dateStr) || (hour !== undefined && !this.canBookSlot(dateStr, hour)))
+    if (!confirmed) {
+      this.approvedPastSlot = '';
+      this.selectedDurationMinutes =
+        hour && !isOfficeBookingAllowed(this.bookingOffice, dateStr, normalizedTime(hour), 60)
+          ? 15
+          : 60;
+    }
+    if (
+      !this.canBookDay(dateStr) ||
+      (hour !== undefined && !this.canSelectBookingSlot(dateStr, hour))
+    )
       return;
+    if (hour !== undefined && !this.canBookSlot(dateStr, hour)) {
+      this.pendingPastBooking.set({ date: dateStr, time: hour, action: 'open' });
+      return;
+    }
     this.bookingTimeError.set('');
     this.isReassigningAppointment = false;
     this.targetDate = dateStr;
-    this.selectedDurationMinutes = 60;
     this.reasonUnknown = false;
     this.previousReason = '';
     this.previousServiceId = '';
@@ -436,6 +510,7 @@ export class CalendarComponent implements OnInit, OnDestroy {
       const selected = this.isAdvancedModal ? this.selectedModalHour : this.targetHour;
       const expired = !!selected && !this.canBookSlot(this.targetDate, selected);
       if (this.isAdvancedModal) this.generateTimeSlots();
+      if (expired && this.isAdvancedModal) this.selectedModalHour = '';
       if (expired)
         this.bookingTimeError.set('El horario elegido ya pasó. Selecciona un horario futuro.');
     }
@@ -508,6 +583,10 @@ export class CalendarComponent implements OnInit, OnDestroy {
     try {
       await this.officeSync.ensureOfficeContext();
       if (serial !== this.loadSerial) return;
+      if (!this.officeRequirement.hasOffice()) {
+        this.appointmentsList.set([]);
+        return;
+      }
       const branch = this.authService.getSucursal(),
         office = branch?.idConsultorio || branch?.id;
       if (!office || !this.permissions.can('calendar', 'read')) {
@@ -565,6 +644,13 @@ export class CalendarComponent implements OnInit, OnDestroy {
     const timeToUse = this.isAdvancedModal ? this.selectedModalHour : this.targetHour;
     if (!this.targetDate || !timeToUse) {
       alert('Por favor selecciona una fecha y un horario disponible.');
+      return;
+    }
+    if (
+      this.canSelectBookingSlot(this.targetDate, timeToUse) &&
+      !this.canBookSlot(this.targetDate, timeToUse)
+    ) {
+      this.pendingPastBooking.set({ date: this.targetDate, time: timeToUse, action: 'save' });
       return;
     }
     if (!this.canBookSlot(this.targetDate, timeToUse)) {
@@ -720,7 +806,7 @@ export class CalendarComponent implements OnInit, OnDestroy {
 
   get filteredAvailableTimeSlots() {
     return this.availableTimeSlots.filter(
-      (slot) => slot.available && this.canBookSlot(this.targetDate, slot.time),
+      (slot) => slot.available && this.canSelectBookingSlot(this.targetDate, slot.time),
     );
   }
   private convertTo24Hour(timeStr: string): string {
@@ -777,7 +863,7 @@ export class CalendarComponent implements OnInit, OnDestroy {
       slots.push({
         time: timeStr,
         label: timeStr,
-        available: !isOccupied && this.canBookSlot(this.targetDate, timeStr),
+        available: !isOccupied && this.canSelectBookingSlot(this.targetDate, timeStr),
       });
     }
 
@@ -873,7 +959,7 @@ export class CalendarComponent implements OnInit, OnDestroy {
         endTotalMinutes = startTotalMinutes + 30;
       }
     }
-    const durationMinutes = Math.max(endTotalMinutes - startTotalMinutes, 30);
+    const durationMinutes = Math.max(endTotalMinutes - startTotalMinutes, 15);
     const PIXELS_PER_MINUTE = 64 / 60;
     const GRID_START_MINUTES = this.calendarRange.start;
     const adjustedTopMinutes = Math.max(0, startTotalMinutes - GRID_START_MINUTES);

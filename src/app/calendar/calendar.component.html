@@ -2,7 +2,7 @@
   <app-calendar-onboarding [initialView]="currentView()" (dismissed)="endTutorial()" />
 }
 <div
-  [attr.inert]="tutorialOpen() ? '' : null"
+  [attr.inert]="tutorialOpen() || pendingPastBooking() ? '' : null"
   class="min-h-screen font-sans p-3 sm:p-4 space-y-4 w-full mx-auto"
   style="background-color: var(--bg-primary); color: var(--text-main)"
 >
@@ -313,12 +313,30 @@
                       <button
                         type="button"
                         (click)="openAppointmentModal(day.dateStr, hour)"
-                        [appPermissionDisabled]="!canBookSlot(day.dateStr, hour)"
-                        [attr.aria-label]="'Agendar cita ' + day.dateStr + ' ' + hour"
+                        [appPermissionDisabled]="!canStartBookingSlot(day.dateStr, hour)"
+                        [class.booking-elapsed]="isElapsedSlot(day.dateStr, hour)"
+                        [attr.title]="
+                          isElapsedSlot(day.dateStr, hour) ? 'Agendar en horario pasado' : null
+                        "
+                        [attr.aria-label]="
+                          (isElapsedSlot(day.dateStr, hour)
+                            ? 'Agendar en horario pasado '
+                            : 'Agendar cita ') +
+                          day.dateStr +
+                          ' ' +
+                          hour
+                        "
                         class="block h-16 border-b border-dashed border-white/20 enabled:hover:bg-blue-500/20 enabled:cursor-pointer box-border transition-colors disabled:cursor-not-allowed disabled:bg-zinc-500/10 booking-grid-cell"
                         style="width: 500px"
                         appPermission="calendar:write"
-                      ></button>
+                      >
+                        @if (isElapsedSlot(day.dateStr, hour)) {
+                          <span class="booking-elapsed-label"
+                            ><lucide-icon [img]="icons.Clock" [size]="13" />Agendar en horario
+                            pasado</span
+                          >
+                        }
+                      </button>
                     }
 
                     <!-- Tarjetas de Citas -->
@@ -339,45 +357,62 @@
                         ]"
                         [style.top.px]="appointment.topPx"
                         [style.height.px]="appointment.heightPx"
+                        [style.padding]="appointment.heightPx <= 16 ? '0 4px' : null"
+                        [attr.title]="
+                          appointment.patientName +
+                          ' · ' +
+                          appointment.time +
+                          ' – ' +
+                          appointment.endTime
+                        "
                         [style.left.px]="6 + appointment.colIndex * 175"
                         [style.width.px]="165"
                       >
-                        @if (appointment.status === 1) {
-                          <div
-                            class="absolute top-1 right-1 bg-emerald-500 text-white rounded-full w-4 h-4 flex items-center justify-center text-[9px] font-black shadow-sm"
-                          >
-                            ✓
-                          </div>
-                        } @else if (appointment.status === 2) {
-                          <div
-                            class="absolute top-1 right-1 bg-red-500 text-white px-1.5 py-0.5 rounded text-[7px] font-black shadow-sm"
-                          >
-                            CANCELADA
-                          </div>
-                        }
-
-                        <div>
-                          <div class="flex justify-between items-center pr-3">
-                            <p
-                              class="text-[10px] font-black leading-tight truncate"
-                              [class.line-through]="appointment.status === 2"
-                            >
-                              {{ appointment.patientName }}
-                            </p>
-                            <span class="text-[8px] bg-black/30 px-1 rounded">{{
-                              appointment.durationLabel
-                            }}</span>
-                          </div>
+                        @if (appointment.heightPx <= 16) {
                           <p
-                            class="text-[9px] opacity-90 truncate"
+                            class="text-[10px] leading-[14px] font-bold truncate"
                             [class.line-through]="appointment.status === 2"
                           >
-                            {{ appointment.time }} – {{ appointment.endTime }}
+                            {{ appointment.patientName }} · {{ appointment.time }}
                           </p>
-                        </div>
-                        <p class="text-[9px] font-bold truncate opacity-90">
-                          Tel: {{ appointment.phone || 'N/A' }}
-                        </p>
+                        } @else {
+                          @if (appointment.status === 1) {
+                            <div
+                              class="absolute top-1 right-1 bg-emerald-500 text-white rounded-full w-4 h-4 flex items-center justify-center text-[9px] font-black shadow-sm"
+                            >
+                              ✓
+                            </div>
+                          } @else if (appointment.status === 2) {
+                            <div
+                              class="absolute top-1 right-1 bg-red-500 text-white px-1.5 py-0.5 rounded text-[7px] font-black shadow-sm"
+                            >
+                              CANCELADA
+                            </div>
+                          }
+
+                          <div>
+                            <div class="flex justify-between items-center pr-3">
+                              <p
+                                class="text-[10px] font-black leading-tight truncate"
+                                [class.line-through]="appointment.status === 2"
+                              >
+                                {{ appointment.patientName }}
+                              </p>
+                              <span class="text-[8px] bg-black/30 px-1 rounded">{{
+                                appointment.durationLabel
+                              }}</span>
+                            </div>
+                            <p
+                              class="text-[9px] opacity-90 truncate"
+                              [class.line-through]="appointment.status === 2"
+                            >
+                              {{ appointment.time }} – {{ appointment.endTime }}
+                            </p>
+                          </div>
+                          <p class="text-[9px] font-bold truncate opacity-90">
+                            Tel: {{ appointment.phone || 'N/A' }}
+                          </p>
+                        }
                       </div>
                     }
                   </div>
@@ -452,12 +487,32 @@
                   <button
                     type="button"
                     (click)="openAppointmentModal(currentDayData.dateStr, hour)"
-                    [appPermissionDisabled]="!canBookSlot(currentDayData.dateStr, hour)"
-                    [attr.aria-label]="'Agendar cita ' + currentDayData.dateStr + ' ' + hour"
+                    [appPermissionDisabled]="!canStartBookingSlot(currentDayData.dateStr, hour)"
+                    [class.booking-elapsed]="isElapsedSlot(currentDayData.dateStr, hour)"
+                    [attr.title]="
+                      isElapsedSlot(currentDayData.dateStr, hour)
+                        ? 'Agendar en horario pasado'
+                        : null
+                    "
+                    [attr.aria-label]="
+                      (isElapsedSlot(currentDayData.dateStr, hour)
+                        ? 'Agendar en horario pasado '
+                        : 'Agendar cita ') +
+                      currentDayData.dateStr +
+                      ' ' +
+                      hour
+                    "
                     class="block h-16 border-b border-dashed w-full enabled:hover:bg-blue-500/5 enabled:cursor-pointer disabled:cursor-not-allowed disabled:bg-zinc-500/10 booking-grid-cell"
-                    style="border-color: var(--border-color); opacity: 0.3"
+                    style="border-color: var(--border-color)"
                     appPermission="calendar:write"
-                  ></button>
+                  >
+                    @if (isElapsedSlot(currentDayData.dateStr, hour)) {
+                      <span class="booking-elapsed-label"
+                        ><lucide-icon [img]="icons.Clock" [size]="13" />Agendar en horario
+                        pasado</span
+                      >
+                    }
+                  </button>
                 }
 
                 @for (
@@ -474,49 +529,67 @@
                     "
                     [style.top.px]="appointment.topPx"
                     [style.height.px]="appointment.heightPx"
+                    [style.padding]="appointment.heightPx <= 16 ? '0 4px' : null"
+                    [attr.title]="
+                      appointment.patientName +
+                      ' · ' +
+                      appointment.time +
+                      ' – ' +
+                      appointment.endTime
+                    "
                     [style.left.px]="8 + appointment.colIndex * 240"
                     [style.width.px]="230"
                   >
-                    <div class="flex justify-between items-start">
+                    @if (appointment.heightPx <= 16) {
                       <p
-                        class="text-xs font-black leading-tight truncate pr-2"
+                        class="text-[10px] leading-[14px] font-bold truncate"
                         [class.line-through]="appointment.status === 2"
                       >
-                        {{ appointment.patientName }}
-                        <span
-                          class="text-[9px] font-normal opacity-80"
+                        {{ appointment.patientName }} · {{ appointment.time }} –
+                        {{ appointment.endTime }}
+                      </p>
+                    } @else {
+                      <div class="flex justify-between items-start">
+                        <p
+                          class="text-xs font-black leading-tight truncate pr-2"
                           [class.line-through]="appointment.status === 2"
-                          >({{ appointment.durationLabel }})</span
                         >
+                          {{ appointment.patientName }}
+                          <span
+                            class="text-[9px] font-normal opacity-80"
+                            [class.line-through]="appointment.status === 2"
+                            >({{ appointment.durationLabel }})</span
+                          >
+                        </p>
+                        <span
+                          class="text-[9px] px-2 py-0.5 bg-black/25 rounded-md font-bold shrink-0"
+                          [class.line-through]="appointment.status === 2"
+                          >{{ appointment.time }} – {{ appointment.endTime }}</span
+                        >
+                      </div>
+                      <p class="text-[10px] font-medium opacity-90 truncate mt-1">
+                        Contacto: {{ appointment.phone || appointment.email || 'No registrado' }}
                       </p>
-                      <span
-                        class="text-[9px] px-2 py-0.5 bg-black/25 rounded-md font-bold shrink-0"
-                        [class.line-through]="appointment.status === 2"
-                        >{{ appointment.time }} – {{ appointment.endTime }}</span
-                      >
-                    </div>
-                    <p class="text-[10px] font-medium opacity-90 truncate mt-1">
-                      Contacto: {{ appointment.phone || appointment.email || 'No registrado' }}
-                    </p>
 
-                    <div class="flex justify-between items-center mt-1">
-                      <p class="text-[10px] font-medium opacity-90 truncate">
-                        Motivo: {{ appointment.reason }}
-                      </p>
-                      @if (appointment.status === 1) {
-                        <span
-                          class="bg-emerald-500 text-white px-2 py-0.5 rounded-md text-[9px] font-black flex items-center gap-1 shadow-sm shrink-0"
-                        >
-                          ✓ Confirmada
-                        </span>
-                      } @else if (appointment.status === 2) {
-                        <span
-                          class="bg-red-500 text-white px-2 py-0.5 rounded-md text-[9px] font-black flex items-center gap-1 shadow-sm shrink-0"
-                        >
-                          CANCELADA
-                        </span>
-                      }
-                    </div>
+                      <div class="flex justify-between items-center mt-1">
+                        <p class="text-[10px] font-medium opacity-90 truncate">
+                          Motivo: {{ appointment.reason }}
+                        </p>
+                        @if (appointment.status === 1) {
+                          <span
+                            class="bg-emerald-500 text-white px-2 py-0.5 rounded-md text-[9px] font-black flex items-center gap-1 shadow-sm shrink-0"
+                          >
+                            ✓ Confirmada
+                          </span>
+                        } @else if (appointment.status === 2) {
+                          <span
+                            class="bg-red-500 text-white px-2 py-0.5 rounded-md text-[9px] font-black flex items-center gap-1 shadow-sm shrink-0"
+                          >
+                            CANCELADA
+                          </span>
+                        }
+                      </div>
+                    }
                   </div>
                 }
               </div>
@@ -575,6 +648,7 @@
                     [(date)]="targetDate"
                     [office]="bookingOffice"
                     [duration]="selectedDurationMinutes"
+                    [allowElapsedToday]="true"
                     (dateChange)="generateTimeSlots()"
                     appPermission="calendar:write"
                   />
@@ -596,6 +670,7 @@
                     "
                     appPermission="calendar:write"
                   >
+                    <option [value]="15">15 min</option>
                     <option [value]="30">30 min</option>
                     <option [value]="60">1 hr</option>
                     <option [value]="90">1:30 hr</option>
@@ -737,9 +812,9 @@
                         style="color: var(--text-main)"
                       >
                         <span>{{ s.nombre }}</span>
-                        <span class="text-[10px] font-semibold text-blue-500"
-                          >${{ s.precioFinal }}</span
-                        >
+                        <span class="text-[10px] font-semibold text-blue-500">{{
+                          prices.format(s.precioFinal)
+                        }}</span>
                       </div>
                     }
                   </div>
@@ -769,7 +844,11 @@
                   <button
                     type="button"
                     (click)="selectModalHour(slot.time)"
-                    [disabled]="!slot.available || !canBookSlot(targetDate, slot.time)"
+                    [disabled]="!slot.available || !canSelectBookingSlot(targetDate, slot.time)"
+                    [attr.title]="
+                      isElapsedSlot(targetDate, slot.time) ? 'Agendar en horario pasado' : null
+                    "
+                    [class.booking-elapsed]="isElapsedSlot(targetDate, slot.time)"
                     [attr.aria-pressed]="selectedModalHour === slot.time"
                     [style.background-color]="
                       selectedModalHour === slot.time ? '#2563eb' : 'var(--bg-secondary)'
@@ -780,6 +859,9 @@
                     "
                     class="py-2.5 px-2 rounded-xl text-xs font-bold border transition-all flex items-center justify-center cursor-pointer hover:border-blue-500"
                   >
+                    @if (isElapsedSlot(targetDate, slot.time)) {
+                      <lucide-icon [img]="icons.Clock" [size]="12" class="mr-1 opacity-60" />
+                    }
                     {{ slot.label }}
                   </button>
                 } @empty {
@@ -869,6 +951,7 @@
                 "
                 appPermission="calendar:write"
               >
+                <option [value]="15">15 min</option>
                 <option [value]="30">30 min</option>
                 <option [value]="60">1 hr</option>
                 <option [value]="90">1:30 hr</option>
@@ -884,7 +967,7 @@
               <label
                 class="text-[10px] font-black uppercase tracking-widest"
                 style="color: var(--text-muted)"
-                >Nombre Completo del Paciente</label
+                >Nombre completo del paciente</label
               >
               <input
                 [ngModel]="patientForm.name"
@@ -945,7 +1028,7 @@
                 <label
                   class="text-[10px] font-black uppercase tracking-widest"
                   style="color: var(--text-muted)"
-                  >Correo Electrónico</label
+                  >Correo electrónico</label
                 >
                 <input
                   [(ngModel)]="patientForm.email"
@@ -1012,9 +1095,9 @@
                       style="color: var(--text-main)"
                     >
                       <span>{{ s.nombre }}</span>
-                      <span class="text-[10px] font-semibold text-blue-500"
-                        >${{ s.precioFinal }}</span
-                      >
+                      <span class="text-[10px] font-semibold text-blue-500">{{
+                        prices.format(s.precioFinal)
+                      }}</span>
                     </div>
                   }
                 </div>
@@ -1112,7 +1195,7 @@
             <span
               class="text-[10px] font-black uppercase tracking-widest"
               style="color: var(--text-muted)"
-              >Correo Electrónico</span
+              >Correo electrónico</span
             >
             <p class="font-medium" style="color: var(--text-main)">
               {{ selectedAppointment().email || 'No registrado' }}
@@ -1320,3 +1403,63 @@
     </div>
   }
 </div>
+
+@if (pendingPastBooking(); as pending) {
+  <div
+    class="fixed inset-0 z-[10000] flex items-center justify-center bg-black/50 backdrop-blur-sm p-4"
+    (keydown.escape)="cancelPastBooking()"
+  >
+    <section
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="past-booking-title"
+      cdkTrapFocus
+      [cdkTrapFocusAutoCapture]="true"
+      class="w-full max-w-md rounded-3xl border p-6 shadow-2xl"
+      style="
+        background: var(--bg-primary);
+        border-color: var(--border-color);
+        color: var(--text-main);
+      "
+    >
+      <div class="flex items-center justify-between mb-4">
+        <span class="inline-flex rounded-2xl bg-teal-500/15 p-3 text-teal-500"
+          ><lucide-icon [img]="icons.Clock" [size]="26"
+        /></span>
+        <button
+          type="button"
+          (click)="cancelPastBooking()"
+          aria-label="Cerrar"
+          class="p-2 rounded-xl hover:bg-zinc-500/10"
+        >
+          <lucide-icon [img]="icons.X" [size]="20" />
+        </button>
+      </div>
+      <h2 id="past-booking-title" class="text-lg font-bold">
+        ¿Deseas agendar una cita en un horario pasado?
+      </h2>
+      <p class="text-sm mt-3" style="color: var(--text-muted)">
+        El horario {{ pending.time }} de hoy ya pasó. Si continúas, podrás registrar la cita
+        respetando la disponibilidad y el horario del consultorio.
+      </p>
+      <div class="flex gap-3 mt-6">
+        <button
+          type="button"
+          (click)="cancelPastBooking()"
+          cdkFocusInitial
+          class="flex-1 rounded-xl border py-3 font-semibold"
+          style="border-color: var(--border-color)"
+        >
+          Cancelar
+        </button>
+        <button
+          type="button"
+          (click)="confirmPastBooking()"
+          class="flex-1 rounded-xl bg-gradient-to-r from-blue-600 to-teal-600 py-3 text-white font-semibold"
+        >
+          Continuar
+        </button>
+      </div>
+    </section>
+  </div>
+}

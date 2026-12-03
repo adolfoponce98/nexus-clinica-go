@@ -1,3 +1,4 @@
+import { PriceVisibilityService } from '../auth/price-visibility.service';
 import { OfficeCardDetailsComponent } from './office-card-details.component';
 import { DirectorySkeletonComponent } from '../shared/directory-skeleton.component';
 import { CreationAccessService } from '../planes/creation-access.service';
@@ -56,6 +57,7 @@ import { normalizeOfficeHours } from '../scheduling/office-hours';
   styleUrl: './clinics-tab.component.css',
 })
 export class ClinicsComponent implements OnInit, OnDestroy {
+  readonly prices = inject(PriceVisibilityService);
   readonly billing = inject(BillingService);
   private readonly creationAccess = inject(CreationAccessService);
   readonly permissions = inject(PermissionService);
@@ -96,6 +98,7 @@ export class ClinicsComponent implements OnInit, OnDestroy {
   loadError = signal('');
   operationError = signal('');
   feedback = signal('');
+  readonly feedbackKind = signal<'notice' | 'created' | 'updated'>('notice');
   disableTarget = signal<any | null>(null);
   searchQuery = '';
   isEditingMode = false;
@@ -245,7 +248,8 @@ export class ClinicsComponent implements OnInit, OnDestroy {
   regresarAListado() {
     if (!this.busy()) this.selectedConsultorio.set(null);
   }
-  private showFeedback(message: string) {
+  private showFeedback(message: string, kind: 'notice' | 'created' | 'updated' = 'notice') {
+    this.feedbackKind.set(kind);
     this.feedback.set(message);
     this.feedbackDialog?.nativeElement.showModal();
   }
@@ -273,6 +277,9 @@ export class ClinicsComponent implements OnInit, OnDestroy {
         accessibility: office.accessibility || {},
         directions: office.directions || '',
         paymentMethods: office.paymentMethods || {},
+        ...(this.prices.isOwner()
+          ? { showServicePricesToOwner: office.showServicePricesToOwner === true }
+          : {}),
         insurancePolicy: office.insurancePolicy || 'privateOnly',
         patientTypes: office.patientTypes || {},
       };
@@ -280,7 +287,10 @@ export class ClinicsComponent implements OnInit, OnDestroy {
       this.selectedConsultorio.set(null);
       await this.cargarConsultorios(true);
       await this.billing.refresh();
-      this.showFeedback('Consultorio guardado correctamente.');
+      this.showFeedback(
+        `La información de ${office.name.trim()} se guardó correctamente.`,
+        office.idConsultorio || office.id ? 'updated' : 'created',
+      );
     } catch (e: any) {
       this.showFeedback(e.message || 'No se pudo guardar el consultorio.');
     } finally {

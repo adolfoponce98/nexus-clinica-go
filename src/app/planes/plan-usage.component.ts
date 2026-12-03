@@ -6,7 +6,63 @@ import { BillingService, UsageModule } from './billing.service';
   selector: 'app-plan-usage',
   standalone: true,
   imports: [RouterLink, LucideAngularModule],
-  template: `@if (compact()) {
+  template: `@if (
+      officeUpgrade() && (module() === 'offices' || module() === 'patients') && !billing.active()
+    ) {
+      <aside
+        class="office-upgrade"
+        aria-live="polite"
+        [attr.aria-label]="'Uso y capacidad de ' + labels[module()]"
+      >
+        <div class="upgrade-heading">
+          <span class="upgrade-icon"
+            ><lucide-icon [img]="moduleIcons[module()]" [size]="19"
+          /></span>
+          <div class="upgrade-title">
+            <strong>Tus consultorios</strong
+            ><span>{{
+              billing.state() ? 'Plan gratuito · toda la cuenta' : 'Consultando disponibilidad'
+            }}</span>
+          </div>
+          @if (billing.state()) {
+            <span class="upgrade-count"
+              ><b>{{ billing.state()!.usage[module()] }}</b> / {{ limits[module()] }}</span
+            >
+          }
+        </div>
+        @if (billing.state()) {
+          <div
+            class="upgrade-meter"
+            role="progressbar"
+            [attr.aria-label]="labels[module()] + ' utilizados del plan gratuito'"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            [attr.aria-valuenow]="officeUsagePercent"
+          >
+            <span [style.width.%]="officeUsagePercent"></span>
+          </div>
+          <a
+            class="upgrade-link"
+            routerLink="/planes"
+            [title]="
+              module() === 'patients'
+                ? 'Con una suscripción, amplía tu capacidad para registrar pacientes y organizar sus expedientes.'
+                : 'Con una suscripción, agrega más consultorios y organiza agendas y pacientes por ubicación.'
+            "
+            >{{
+              module() === 'patients'
+                ? 'Más pacientes con un plan'
+                : 'Más consultorios con un plan'
+            }}<lucide-icon [img]="arrow" [size]="13"
+          /></a>
+        } @else if (billing.error()) {
+          <p>No pudimos consultar tu plan.</p>
+          <button type="button" (click)="billing.refresh()">Reintentar</button>
+        } @else {
+          <p>Estamos consultando el consumo de tu cuenta…</p>
+        }
+      </aside>
+    } @else if (compact()) {
       <aside class="compact-usage" aria-live="polite">
         <span class="compact-icon"><lucide-icon [img]="moduleIcons[module()]" [size]="18" /></span>
         <div>
@@ -67,6 +123,93 @@ import { BillingService, UsageModule } from './billing.service';
     }`,
   styles: [
     `
+      .office-upgrade {
+        width: min(100%, 240px);
+        box-sizing: border-box;
+        padding: 10px 12px;
+        border: 1px solid var(--border-color);
+        border-radius: 18px;
+        background: linear-gradient(120deg, #3862d108, #338c8e0a), var(--bg-secondary);
+        color: var(--text-main);
+      }
+      .upgrade-heading {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+      }
+      .upgrade-icon {
+        display: grid;
+        place-items: center;
+        width: 34px;
+        height: 34px;
+        border-radius: 11px;
+        color: white;
+        background: var(--brand-gradient);
+        flex-shrink: 0;
+      }
+      .upgrade-title {
+        min-width: 0;
+        flex: 1;
+      }
+      .upgrade-title strong {
+        display: block;
+        font-size: 12px;
+      }
+      .upgrade-title > span {
+        display: block;
+        font-size: 9px;
+        color: var(--text-muted);
+        margin-top: 3px;
+      }
+      .upgrade-count {
+        padding: 6px 9px;
+        border-radius: 10px;
+        background: var(--bg-primary);
+        font-size: 11px;
+        white-space: nowrap;
+        border: 1px solid var(--border-color);
+      }
+      .upgrade-count b {
+        color: var(--accent-color);
+        font-size: 15px;
+      }
+      .upgrade-meter {
+        height: 4px;
+        border-radius: 8px;
+        overflow: hidden;
+        background: var(--border-color);
+        margin-top: 11px;
+      }
+      .upgrade-meter > span {
+        display: block;
+        height: 100%;
+        background: var(--brand-gradient);
+        border-radius: inherit;
+      }
+      .office-upgrade p {
+        font-size: 10px;
+        line-height: 1.6;
+        color: var(--text-muted);
+        margin: 9px 0;
+      }
+      .office-upgrade .upgrade-link {
+        margin-top: 7px;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        color: var(--accent-color);
+        font-size: 11px;
+        font-weight: 800;
+        text-decoration: none;
+      }
+      .upgrade-link:hover {
+        text-decoration: underline;
+      }
+      .upgrade-link:focus-visible {
+        outline: 2px solid var(--accent-color);
+        outline-offset: 4px;
+        border-radius: 3px;
+      }
       .usage {
         display: flex;
         align-items: center;
@@ -158,6 +301,16 @@ import { BillingService, UsageModule } from './billing.service';
 })
 export class PlanUsageComponent {
   readonly compact = input(false);
+  readonly officeUpgrade = input(false);
+  get officeUsagePercent(): number {
+    return Math.max(
+      0,
+      Math.min(
+        100,
+        ((this.billing.state()?.usage[this.module()] || 0) / this.limits[this.module()]) * 100,
+      ),
+    );
+  }
   readonly moduleIcons = {
     patients: Users,
     offices: Building2,
@@ -171,7 +324,7 @@ export class PlanUsageComponent {
     patients: 'Pacientes',
     offices: 'Consultorios',
     services: 'Servicios',
-    employees: 'Empleados activos',
+    employees: 'Colaboradores activos',
   };
   readonly limits = { patients: 5, offices: 1, services: 3, employees: 1 };
 }

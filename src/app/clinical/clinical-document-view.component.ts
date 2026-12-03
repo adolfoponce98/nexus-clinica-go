@@ -47,7 +47,7 @@ export class ClinicalDocumentViewComponent {
   }
   entries(obj: any) {
     return Object.entries(obj || {})
-      .filter(([k, v]) => this.present(v))
+      .filter(([k, v]) => !['prognosisLife', 'prognosisFunction'].includes(k) && this.present(v))
       .map(([key, value]) => ({ key, value }));
   }
   get specialtySections() {

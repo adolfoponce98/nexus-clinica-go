@@ -13,7 +13,7 @@ import { LucideAngularModule, Plus, Trash2 } from 'lucide-angular';
             esquema esté completo.
           </p>
           <div class="vaccine-options">
-            @for (v of field.columns[0].options; track v) {
+            @for (v of field.vaccineOptions || field.columns[0]?.options || []; track v) {
               <button type="button" class="secondary" (click)="add(v)" [disabled]="disabled">
                 {{ v }} · +
               </button>

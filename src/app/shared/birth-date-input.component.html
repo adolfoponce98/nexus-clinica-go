@@ -1,0 +1,184 @@
+<div
+  class="date-control"
+  cdkOverlayOrigin
+  #origin="cdkOverlayOrigin"
+  (focusout)="blurGroup($event)"
+  (paste)="paste($event)"
+  [class.is-disabled]="isDisabled"
+  [class.invalid]="complete && !validDate"
+  role="group"
+  aria-label="Fecha de nacimiento: día, mes y año"
+>
+  <label [for]="id + '-day'"
+    >Día<input
+      #dayInput
+      [id]="id + '-day'"
+      type="text"
+      inputmode="numeric"
+      autocomplete="bday-day"
+      maxlength="2"
+      placeholder="DD"
+      [value]="day"
+      (input)="input('day', $event)"
+      (blur)="blurPart('day')"
+      [disabled]="isDisabled"
+      [attr.aria-describedby]="id + '-hint'" /></label
+  ><span class="separator" aria-hidden="true">/</span>
+  <label [for]="id + '-month'"
+    >Mes<input
+      #monthInput
+      [id]="id + '-month'"
+      type="text"
+      inputmode="numeric"
+      autocomplete="bday-month"
+      maxlength="2"
+      placeholder="MM"
+      [value]="month"
+      (input)="input('month', $event)"
+      (blur)="blurPart('month')"
+      [disabled]="isDisabled"
+      [attr.aria-describedby]="id + '-hint'" /></label
+  ><span class="separator" aria-hidden="true">/</span>
+  <label class="year" [for]="id + '-year'"
+    >Año<input
+      #yearInput
+      [id]="id + '-year'"
+      type="text"
+      inputmode="numeric"
+      autocomplete="bday-year"
+      maxlength="4"
+      placeholder="AAAA"
+      [value]="year"
+      (input)="input('year', $event)"
+      [disabled]="isDisabled"
+      [attr.aria-describedby]="id + '-hint'"
+  /></label>
+  <button
+    #trigger
+    type="button"
+    class="calendar-trigger"
+    (click)="toggle()"
+    [disabled]="isDisabled"
+    aria-label="Elegir fecha de nacimiento en el calendario"
+    aria-haspopup="dialog"
+    [attr.aria-expanded]="opened"
+    [attr.aria-controls]="opened ? id + '-panel' : null"
+  >
+    <lucide-icon [img]="icons.CalendarDays" [size]="19" />
+  </button>
+</div>
+<small class="date-hint" [id]="id + '-hint'"
+  >Escribe solo día, mes y año. No necesitas escribir las diagonales.</small
+>
+<ng-template
+  cdkConnectedOverlay
+  [cdkConnectedOverlayOrigin]="origin"
+  [cdkConnectedOverlayOpen]="opened"
+  [cdkConnectedOverlayPositions]="positions"
+  [cdkConnectedOverlayHasBackdrop]="true"
+  cdkConnectedOverlayBackdropClass="cdk-overlay-transparent-backdrop"
+  [cdkConnectedOverlayPush]="true"
+  [cdkConnectedOverlayViewportMargin]="12"
+  (backdropClick)="close()"
+  (overlayKeydown)="keydown($event)"
+>
+  <section
+    #panel
+    class="date-panel"
+    [id]="id + '-panel'"
+    role="dialog"
+    aria-modal="true"
+    aria-label="Calendario de fecha de nacimiento"
+    cdkTrapFocus
+    [cdkTrapFocusAutoCapture]="true"
+  >
+    <header>
+      <strong>Fecha de nacimiento</strong
+      ><button type="button" class="icon" aria-label="Cerrar calendario" (click)="close()">
+        <lucide-icon [img]="icons.X" [size]="16" />
+      </button>
+    </header>
+    <p>Elige primero el año y el mes, después el día.</p>
+    <div class="selectors">
+      <label
+        >Año<select
+          cdkFocusInitial
+          [value]="viewMonth.getFullYear()"
+          (change)="yearChanged($any($event.target).value)"
+        >
+          @for (year of years; track year) {
+            <option [value]="year">{{ year }}</option>
+          }
+        </select></label
+      ><label
+        >Mes<select
+          [value]="viewMonth.getMonth()"
+          (change)="monthChanged($any($event.target).value)"
+        >
+          @for (month of monthNames; track month; let index = $index) {
+            <option
+              [value]="index"
+              [disabled]="
+                viewMonth.getFullYear() === +maxDate.slice(0, 4) && index > +maxDate.slice(5, 7) - 1
+              "
+            >
+              {{ month }}
+            </option>
+          }
+        </select></label
+      >
+    </div>
+    <div class="month-navigation">
+      <button
+        type="button"
+        class="icon"
+        aria-label="Mes anterior"
+        (click)="shift(-1)"
+        [disabled]="!canShift(-1)"
+      >
+        <lucide-icon [img]="icons.ChevronLeft" [size]="17" /></button
+      ><span>{{ monthNames[viewMonth.getMonth()] }} {{ viewMonth.getFullYear() }}</span
+      ><button
+        type="button"
+        class="icon"
+        aria-label="Mes siguiente"
+        (click)="shift(1)"
+        [disabled]="!canShift(1)"
+      >
+        <lucide-icon [img]="icons.ChevronRight" [size]="17" />
+      </button>
+    </div>
+    <div class="calendar-grid">
+      @for (day of weekDays; track $index) {
+        <span class="weekday" aria-hidden="true">{{ day }}</span>
+      }
+      @for (cell of cells(); track $index) {
+        @if (cell) {
+          <button
+            type="button"
+            class="calendar-day"
+            [class.selected]="validDate && cell.key === iso"
+            [class.today]="cell.key === maxDate"
+            [attr.aria-label]="
+              cell.day +
+              ' de ' +
+              monthNames[viewMonth.getMonth()] +
+              ' de ' +
+              viewMonth.getFullYear()
+            "
+            [attr.aria-pressed]="validDate && cell.key === iso"
+            [attr.data-date]="cell.key"
+            [attr.tabindex]="cell.key === focusDate ? 0 : -1"
+            [disabled]="cell.key > maxDate || isDisabled"
+            (click)="choose(cell.key)"
+            (keydown)="gridKey($event, cell.key)"
+          >
+            {{ cell.day }}
+          </button>
+        } @else {
+          <span></span>
+        }
+      }
+    </div>
+  </section>
+</ng-template>

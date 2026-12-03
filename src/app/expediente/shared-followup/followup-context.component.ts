@@ -19,6 +19,14 @@ export class FollowupContextComponent {
   @Input() allergies = '';
   @Input() criticalHistory = '';
   @Input() history: any = {};
+  @Input() showVitals = true;
+  @Input() showSpecialty = true;
+  get visibleTabs() {
+    return this.tabs.filter(
+      (t) =>
+        t.id === 'consultation' || (t.id === 'clinical' ? this.showVitals : this.showSpecialty),
+    );
+  }
   @Input() active = 'consultation';
   @Output() activeChange = new EventEmitter<string>();
   readonly icons = { ShieldAlert, History, ChevronDown };
@@ -31,13 +39,13 @@ export class FollowupContextComponent {
     },
     {
       id: 'clinical',
-      label: 'Somatometría',
+      label: 'Somatometría (Opcional)',
       hint: 'Somatometría y signos vitales',
       icon: HeartPulse,
     },
     {
       id: 'specialty',
-      label: 'Valoración de especialidad',
+      label: 'Valoración de especialidad (Opcional)',
       hint: 'Exploración y procedimientos',
       icon: Stethoscope,
     },

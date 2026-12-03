@@ -162,7 +162,7 @@ export class GastosComponent implements OnInit, OnDestroy {
       case 2:
         return 'Reembolsable';
       case 3:
-        return 'Pago Empleado';
+        return 'Pago Colaborador';
       default:
         return 'General';
     }

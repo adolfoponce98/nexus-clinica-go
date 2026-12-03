@@ -1,3 +1,9 @@
+import {
+  FollowupVisibility,
+  defaultFollowupVisibility,
+  fieldVisible,
+  specialtyKey,
+} from './followup-visibility';
 import { LucideAngularModule, Stethoscope } from 'lucide-angular';
 import { followupSpecialtyIcons } from './followup-icons';
 import { Component, Input, Output, EventEmitter } from '@angular/core';
@@ -25,6 +31,10 @@ import { gestation, energyRequirements, ageYears, scaleScore } from './followup-
   styleUrls: ['./followup-ui.css', './specialty-widgets.css'],
 })
 export class SpecialtyFieldsComponent {
+  @Input() visibility: FollowupVisibility = defaultFollowupVisibility();
+  visible(key: string) {
+    return fieldVisible(this.visibility, key);
+  }
   get specialtyIcon() {
     return followupSpecialtyIcons[this.code] || Stethoscope;
   }
@@ -43,10 +53,39 @@ export class SpecialtyFieldsComponent {
   @Output() retryPrivateNotes = new EventEmitter<void>();
   @Output() privateNotesChange = new EventEmitter<string>();
   @Output() changed = new EventEmitter<void>();
+  specialtyFieldVisible(key: string) {
+    return this.visible(specialtyKey(this.code, key));
+  }
+  get comparisonFields() {
+    return [
+      { key: 'beforePhoto', label: 'Antes' },
+      { key: 'afterPhoto', label: 'Hoy' },
+    ].filter((item) => this.specialtyFieldVisible(item.key));
+  }
+  widgetVisible(widget: string) {
+    return this.visible(specialtyKey(this.code, 'widget.' + widget));
+  }
+  filteredField(field: any) {
+    return {
+      ...field,
+      vaccineOptions: this.specialtyFieldVisible('vaccines.vaccine')
+        ? field.columns?.find((col: any) => col.key === 'vaccine')?.options
+        : [],
+      columns: field.columns?.filter((col: any) =>
+        this.visible(specialtyKey(this.code, field.key + '.' + col.key)),
+      ),
+    };
+  }
   get groups() {
-    return this.schema.groups.filter(
-      (group: any) => group.title !== 'Interrogatorio por aparatos y sistemas',
-    );
+    return this.schema.groups
+      .filter((group: any) => group.title !== 'Interrogatorio por aparatos y sistemas')
+      .map((group: any) => ({
+        ...group,
+        fields: group.fields
+          .filter((field: any) => this.visible(specialtyKey(this.code, field.key)))
+          .map((field: any) => this.filteredField(field)),
+      }))
+      .filter((group: any) => group.fields.length);
   }
   get schema() {
     return SPECIALTY_SCHEMAS[this.code] || SPECIALTY_SCHEMAS['GEN'];

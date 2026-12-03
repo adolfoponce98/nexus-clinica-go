@@ -1,3 +1,10 @@
+import { ClinicalInterpretationOverlayComponent } from '../../shared/clinical-interpretation-overlay.component';
+import { FollowupVisibilityService } from './followup-visibility.service';
+import { defaultFollowupVisibility, fieldVisible } from './followup-visibility';
+import { AttachmentsEmptyComponent } from './attachments-empty.component';
+import { ContextHelpDirective } from '../../shared/context-help/context-help.directive';
+import { MatDialog } from '@angular/material/dialog';
+import { MissingSignatureDialogComponent } from '../../clinical/missing-signature-dialog.component';
 import { ClinicalPageSkeletonComponent } from '../../shared/clinical-page-skeleton.component';
 import { FollowupContextComponent } from './followup-context.component';
 import { BillingService } from '../../planes/billing.service';
@@ -9,13 +16,14 @@ import {
   OnDestroy,
   DestroyRef,
   ChangeDetectorRef,
+  PendingTasks,
   inject,
   signal,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
-import { combineLatest } from 'rxjs';
+import { combineLatest, firstValueFrom } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   LucideAngularModule,
@@ -66,6 +74,9 @@ import {
   selector: 'app-followup-workspace',
   standalone: true,
   imports: [
+    ClinicalInterpretationOverlayComponent,
+    AttachmentsEmptyComponent,
+    ContextHelpDirective,
     ClinicalPageSkeletonComponent,
     FollowupContextComponent,
     CommonModule,
@@ -80,6 +91,16 @@ import {
   styleUrls: ['./followup-workspace.component.css'],
 })
 export class FollowupWorkspaceComponent implements OnInit, OnDestroy {
+  private readonly pendingTasks = inject(PendingTasks);
+  private readonly visibilitySettings = inject(FollowupVisibilityService);
+  private readonly historicalVisibility = defaultFollowupVisibility();
+  get visibility() {
+    return this.readOnly ? this.historicalVisibility : this.visibilitySettings.value;
+  }
+  visible(key: string) {
+    return fieldVisible(this.visibility, key);
+  }
+
   readonly billing = inject(BillingService);
   private aiAttempt: { payload: string; id: string } | null = null;
 
@@ -110,6 +131,7 @@ export class FollowupWorkspaceComponent implements OnInit, OnDestroy {
   };
   private cdr = inject(ChangeDetectorRef);
   private api = inject(ClinicApiService);
+  private readonly dialogs = inject(MatDialog);
   readonly auth = inject(AuthService);
   readonly permissions = inject(PermissionService);
   private route = inject(ActivatedRoute);
@@ -264,8 +286,6 @@ export class FollowupWorkspaceComponent implements OnInit, OnDestroy {
         evolution: 'Evolución',
         studies: 'Resultados de estudios',
         treatment: 'Tratamiento e indicaciones',
-        prognosisLife: 'Pronóstico para la vida',
-        prognosisFunction: 'Pronóstico para la función',
         vitals: 'Signos vitales',
         diagnoses: 'Diagnósticos dictados',
         familyHistory: 'Antecedentes heredofamiliares',
@@ -286,10 +306,12 @@ export class FollowupWorkspaceComponent implements OnInit, OnDestroy {
               .join('; ')
           : String(v ?? '');
     return [
-      ...Object.entries(p.clinicalCore || {}).map(([k, v]) => ({
-        label: coreLabels[k] || this.legacyLabel(k),
-        value: human(v),
-      })),
+      ...Object.entries(p.clinicalCore || {})
+        .filter(([key]) => !['prognosisLife', 'prognosisFunction'].includes(key))
+        .map(([k, v]) => ({
+          label: coreLabels[k] || this.legacyLabel(k),
+          value: human(v),
+        })),
       ...Object.entries(p.specialtyData || {}).map(([k, v]) => ({
         label: fields.find((f: any) => f.key === k)?.label || this.legacyLabel(k),
         value: human(v),
@@ -330,7 +352,7 @@ export class FollowupWorkspaceComponent implements OnInit, OnDestroy {
     this.initSpeech();
     combineLatest([this.route.paramMap, this.route.queryParamMap])
       .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe(() => void this.load());
+      .subscribe(() => void this.pendingTasks.run(() => this.load()));
   }
   async load() {
     this.activeTab = 'consultation';
@@ -363,10 +385,13 @@ export class FollowupWorkspaceComponent implements OnInit, OnDestroy {
       this.idPatient = decodeContextId(this.route.snapshot.paramMap.get('id') || '');
       if (!this.officeId || !this.idPatient)
         throw new Error('Abre el seguimiento desde el expediente de un paciente.');
-      const result = await this.api.post(API_URLS.GETPATIENTEXPEDIENT, {
-        idConsultorio: this.officeId,
-        idPaciente: this.idPatient,
-      });
+      const [result] = await Promise.all([
+        this.api.post(API_URLS.GETPATIENTEXPEDIENT, {
+          idConsultorio: this.officeId,
+          idPaciente: this.idPatient,
+        }),
+        this.readOnly ? Promise.resolve() : this.visibilitySettings.load(),
+      ]);
       if (sequence !== this.loadSequence || this.destroyed) return;
       this.assertOffice();
       this.patient = result.patient;
@@ -552,12 +577,14 @@ export class FollowupWorkspaceComponent implements OnInit, OnDestroy {
           consultationReason: this.core.chiefComplaint?.trim() || 'Sin definir',
           medicalSummary: this.medicalSummary,
           attachedImagesUrls: this.attachments().map(
-            ({ name, url, type, mediumUrl, smallUrl }) => ({
+            ({ name, url, type, mediumUrl, smallUrl, storagePath, storageBucket }) => ({
               name,
               url,
               type,
               ...(mediumUrl ? { mediumUrl } : {}),
               ...(smallUrl ? { smallUrl } : {}),
+              ...(storagePath ? { storagePath } : {}),
+              ...(storageBucket ? { storageBucket } : {}),
             }),
           ),
           ...(this.revision !== undefined ? { expectedRevision: this.revision } : {}),
@@ -603,9 +630,34 @@ export class FollowupWorkspaceComponent implements OnInit, OnDestroy {
     this.reviewing.set(true);
     try {
       if (!(await this.save())) return;
+      const identity = await this.api.post(API_URLS.GET_CLINICAL_IDENTITY, {});
+      const signature = identity.profile?.signatureImage;
+      if (typeof signature !== 'string' || !signature.trim()) {
+        const dialog = this.dialogs.open(MissingSignatureDialogComponent, {
+          width: '540px',
+          maxWidth: '94vw',
+          maxHeight: '90dvh',
+          panelClass: 'nexus-asset-dialog',
+          disableClose: true,
+          autoFocus: 'first-tabbable',
+          restoreFocus: true,
+          ariaLabel: 'Consulta guardada pendiente de configurar tu firma',
+        });
+        const accepted = await firstValueFrom(
+          dialog.afterClosed().pipe(takeUntilDestroyed(this.destroyRef)),
+          { defaultValue: false },
+        );
+        if (accepted) this.back();
+        return;
+      }
       workflow.followUpId = this.savedFollowUpId();
       await workflow.review();
       if (workflow.error()) this.error.set(workflow.error());
+    } catch (e: any) {
+      this.error.set(
+        'La consulta quedó guardada, pero no se pudo preparar la firma. ' +
+          (e.message || 'Inténtalo de nuevo.'),
+      );
     } finally {
       this.reviewing.set(false);
     }
@@ -689,6 +741,8 @@ export class FollowupWorkspaceComponent implements OnInit, OnDestroy {
                 url: signed.readUrl || signed.publicUrl,
                 mediumUrl: signed.mediumReadUrl || '',
                 smallUrl: signed.smallReadUrl || '',
+                storagePath: signed.storagePath || signed.filePath || '',
+                storageBucket: signed.storageBucket || '',
                 uploading: false,
                 progress: 100,
               }

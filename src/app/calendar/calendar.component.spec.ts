@@ -1,3 +1,5 @@
+import { OfficeRequirementService } from '../auth/office-requirement.service';
+import { OfficeSyncService } from '../auth/office-sync.service';
 import { TestBed } from '@angular/core/testing';
 import { ChangeDetectorRef } from '@angular/core';
 import * as CryptoJS from 'crypto-js';
@@ -32,6 +34,7 @@ describe('Calendar future appointment selection', () => {
       typeUser: 1,
       sessionToken: 'test',
     });
+    TestBed.inject(AuthService).saveAllBranches([{ idConsultorio: 'test-office', services: [] }]);
     TestBed.inject(AuthService).saveSucursal({ idConsultorio: 'test-office', services: [] });
     component = TestBed.runInInjectionContext(() => new CalendarComponent());
   });
@@ -40,6 +43,25 @@ describe('Calendar future appointment selection', () => {
     vi.restoreAllMocks();
     vi.unstubAllGlobals();
     vi.useRealTimers();
+  });
+
+  it('shows an empty calendar without prompting and requests an office only when choosing a slot', async () => {
+    TestBed.inject(AuthService).saveAllBranches([]);
+    const gate = TestBed.inject(OfficeRequirementService);
+    vi.spyOn(TestBed.inject(OfficeSyncService), 'ensureOfficeContext').mockResolvedValue();
+    await component.loadAppointments();
+    expect(component.isLoading).toBe(false);
+    expect(component.appointmentsList()).toEqual([]);
+    expect(gate.requested()).toBe(false);
+    for (const view of ['month', 'week', 'day'] as const) {
+      component.currentView.set(view);
+      gate.requested.set(false);
+      if (view === 'month') component.openAppointmentModal('2026-11-18');
+      else component.openSlotAppointmentModal('2026-11-18', '09:00');
+      expect(gate.requested()).toBe(true);
+      expect(component.showAppointmentModal).toBe(false);
+    }
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 
   it('opens the practice outside inert real content and defers calendar requests until exit', () => {
@@ -87,13 +109,13 @@ describe('Calendar future appointment selection', () => {
     expect(component.showAppointmentModal).toBe(true);
     expect(component.targetHour).toBe('15:00');
   });
-  it('only offers future time slots today and keeps early times available tomorrow', () => {
+  it('offers elapsed slots today for confirmation but never previous days', () => {
     component.targetDate = '2026-11-17';
     component.generateTimeSlots();
     expect(component.availableTimeSlots.find((slot) => slot.time === '14:00')?.available).toBe(
-      false,
+      true,
     );
-    expect(component.filteredAvailableTimeSlots[0].time).toBe('14:30');
+    expect(component.filteredAvailableTimeSlots[0].time).toBe('07:00');
     component.targetDate = '2026-11-18';
     component.generateTimeSlots();
     expect(component.filteredAvailableTimeSlots[0].time).toBe('07:00');
@@ -137,7 +159,7 @@ describe('Calendar future appointment selection', () => {
     await component.saveAppointment();
     expect(tokens.executeWithAuth).not.toHaveBeenCalled();
     expect(fetchMock).not.toHaveBeenCalled();
-    expect(component.bookingTimeError()).toContain('ya pasaron');
+    expect(component.pendingPastBooking()?.action).toBe('save');
   });
   it('revalidates immediately before fetch if authentication delays cross the appointment start', async () => {
     component.openAppointmentModal('2026-11-17', '3:00 PM');
@@ -324,5 +346,73 @@ describe('Calendar future appointment selection', () => {
     await component.saveAppointment();
     expect(fetchMock).not.toHaveBeenCalled();
     expect(window.alert).toHaveBeenCalledWith(expect.stringContaining('ya no está disponible'));
+  });
+  it('requires confirmation for past times today and cancellation never opens or saves a booking', () => {
+    component.openSlotAppointmentModal('2026-11-17', '2:00 PM');
+    expect(component.pendingPastBooking()?.action).toBe('open');
+    expect(component.showAppointmentModal).toBe(false);
+    component.cancelPastBooking();
+    expect(component.pendingPastBooking()).toBeNull();
+    expect(component.showAppointmentModal).toBe(false);
+    expect(fetchMock).not.toHaveBeenCalled();
+    component.openSlotAppointmentModal('2026-11-17', '14:00');
+    component.confirmPastBooking();
+    expect(component.showAppointmentModal).toBe(true);
+    expect(component.canBookSlot('2026-11-17', '14:00')).toBe(true);
+    expect(component.canBookSlot('2026-11-17', '13:00')).toBe(false);
+    component.openAppointmentModal('2026-11-17');
+    expect(component.canBookSlot('2026-11-17', '14:00')).toBe(false);
+  });
+
+  it('saves a confirmed past 15-minute slot with its correct end time and blocks its overlap', async () => {
+    component.openAppointmentModal('2026-11-17');
+    component.selectedDurationMinutes = 15;
+    component.generateTimeSlots();
+    component.selectModalHour('14:00');
+    expect(component.selectedModalHour).toBe('');
+    expect(component.pendingPastBooking()?.action).toBe('select');
+    component.confirmPastBooking();
+    expect(component.selectedModalHour).toBe('14:00');
+    component.patientForm = { name: 'Ana', phone: '3312345678', email: '', reason: 'Consulta' };
+    fetchMock.mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        encryptedData: CryptoJS.AES.encrypt(
+          JSON.stringify({ success: true }),
+          SECURITY_CONFIG.ENCRYPTION_KEY,
+        ).toString(),
+      }),
+    });
+    await component.saveAppointment();
+    expect(fetchMock).toHaveBeenCalledOnce();
+    const body = JSON.parse(fetchMock.mock.calls[0][1].body);
+    const payload = JSON.parse(
+      CryptoJS.AES.decrypt(body.encryptedData, SECURITY_CONFIG.ENCRYPTION_KEY).toString(
+        CryptoJS.enc.Utf8,
+      ),
+    );
+    expect(payload.appointmentData).toMatchObject({
+      time: '14:00',
+      endTime: '14:15',
+      durationMinutes: 15,
+    });
+    expect(component.calculateAppointmentPosition('14:00', '14:15').heightPx).toBe(16);
+  });
+
+  it('requires a new confirmation after midnight and does not bypass office closures', () => {
+    component.openAppointmentModal('2026-11-17', '14:00');
+    vi.setSystemTime(new Date(2026, 10, 18, 0, 1));
+    component.confirmPastBooking();
+    expect(component.showAppointmentModal).toBe(false);
+    expect(component.canSelectBookingSlot('2026-11-17', '14:00')).toBe(false);
+    expect(component.canSelectBookingSlot('2026-11-18', '02:00')).toBe(false);
+  });
+  it('offers the final 15 minutes of office hours without a stale duration blocking the grid', () => {
+    component.selectedDurationMinutes = 120;
+    expect(component.canStartBookingSlot('2026-11-18', '21:45')).toBe(true);
+    component.openSlotAppointmentModal('2026-11-18', '21:45');
+    expect(component.showAppointmentModal).toBe(true);
+    expect(component.selectedDurationMinutes).toBe(15);
+    expect(component.canSaveBookingTime()).toBe(true);
   });
 });

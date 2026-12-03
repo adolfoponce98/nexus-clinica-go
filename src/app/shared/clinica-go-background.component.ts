@@ -2,8 +2,8 @@ import { Component } from '@angular/core';
 @Component({
   selector: 'app-clinica-go-background',
   standalone: true,
-  template: `<div class="ambient-glow cyan" aria-hidden="true"></div>
-    <div class="ambient-glow pink" aria-hidden="true"></div>
+  template: `<div class="ambient-glow teal" aria-hidden="true"></div>
+    <div class="ambient-glow indigo" aria-hidden="true"></div>
     <svg
       class="clinical-pattern"
       xmlns="http://www.w3.org/2000/svg"
@@ -57,12 +57,12 @@ import { Component } from '@angular/core';
         overflow: hidden;
         pointer-events: none;
         background:
-          radial-gradient(ellipse at 12% 40%, #09b9cf14, transparent 48%),
-          radial-gradient(ellipse at 92% 85%, #da57cc0d, transparent 42%),
+          radial-gradient(ellipse at 12% 40%, #338c8e14, transparent 48%),
+          radial-gradient(ellipse at 92% 85%, #3d3fd10d, transparent 42%),
           var(--bg-primary, #f8fafc);
       }
       :host-context(.dark) {
-        --clinic-pattern-color: #55a9d1;
+        --clinic-pattern-color: #7dbabc;
         --clinic-pattern-opacity: 0.11;
       }
       .ambient-glow {
@@ -72,13 +72,13 @@ import { Component } from '@angular/core';
         border-radius: 50%;
         filter: blur(65px);
       }
-      .cyan {
-        background: #1ac9d91a;
+      .teal {
+        background: #43a6a81a;
         top: 12%;
         left: -180px;
       }
-      .pink {
-        background: #e159d41a;
+      .indigo {
+        background: #3862d11a;
         right: -200px;
         bottom: 10%;
       }
@@ -87,7 +87,7 @@ import { Component } from '@angular/core';
         inset: -20px;
         width: calc(100% + 40px);
         height: calc(100% + 40px);
-        color: var(--clinic-pattern-color, #168bb0);
+        color: var(--clinic-pattern-color, #338c8e);
         opacity: var(--clinic-pattern-opacity, 0.15);
         animation: clinical-drift 26s ease-in-out infinite alternate;
       }

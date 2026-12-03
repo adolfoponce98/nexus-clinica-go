@@ -16,7 +16,7 @@ describe('Office WhatsApp summary', () => {
     expect(summary.textContent).toContain('America/Tijuana');
   });
   it('shows the effective defaults for an office without reminder configuration', () => {
-    const component = new OfficeCardDetailsComponent();
+    const component = TestBed.runInInjectionContext(() => new OfficeCardDetailsComponent());
     component.office = { name: 'Centro' };
     expect(component.reminderSettings).toEqual({
       days: 1,

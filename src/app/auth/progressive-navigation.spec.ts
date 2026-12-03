@@ -13,7 +13,10 @@ describe('Progressive entry into Home and Calendar', () => {
       router = { createUrlTree: vi.fn((commands: any) => ({ commands })) };
     TestBed.configureTestingModule({
       providers: [
-        { provide: AuthService, useValue: { isLoggedIn: () => true } },
+        {
+          provide: AuthService,
+          useValue: { isLoggedIn: () => true, getAllBranches: () => [{ id: 'office-a' }] },
+        },
         { provide: PermissionService, useValue: permissions },
         { provide: OfficeSyncService, useValue: sync },
         { provide: Router, useValue: router },
@@ -34,6 +37,15 @@ describe('Progressive entry into Home and Calendar', () => {
         expect(sync.ensureOfficeContext).not.toHaveBeenCalled();
       },
     );
+  it('allows viewing Calendar even without a cached office', async () => {
+    const { sync } = setup();
+    (TestBed.inject(AuthService) as any).getAllBranches = () => [];
+    const result = await TestBed.runInInjectionContext(() =>
+      permissionGuard({} as any, { url: '/calendario' } as any),
+    );
+    expect(result).toBe(true);
+    expect(sync.ensureOfficeContext).not.toHaveBeenCalled();
+  });
   it('preserves office hydration for other modules', async () => {
     const { sync, finish } = setup();
     const pending = TestBed.runInInjectionContext(() =>

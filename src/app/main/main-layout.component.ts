@@ -1,3 +1,7 @@
+import { ContextHelpComponent } from '../shared/context-help/context-help.component';
+import { ContextHelpService } from '../shared/context-help/context-help.service';
+import { PriceVisibilityService } from '../auth/price-visibility.service';
+import { OfficeRequirementService } from '../auth/office-requirement.service';
 import { BillingService } from '../planes/billing.service';
 import { SessionIdleService } from '../auth/session-idle.service';
 import { BookingDatePickerComponent } from '../scheduling/booking-date-picker.component';
@@ -108,6 +112,7 @@ export interface Paciente {
   selector: 'app-main-layout',
   standalone: true,
   imports: [
+    ContextHelpComponent,
     BookingDatePickerComponent,
     PermissionDirective,
     CommonModule,
@@ -126,6 +131,9 @@ export interface Paciente {
   styleUrl: './main-layout.component.css',
 })
 export class MainLayoutComponent implements OnInit {
+  readonly showSidebarWhatsApp = false;
+  readonly contextHelp = inject(ContextHelpService);
+  readonly prices = inject(PriceVisibilityService);
   readonly billing = inject(BillingService);
 
   readonly permissions = inject(PermissionService);
@@ -154,7 +162,8 @@ export class MainLayoutComponent implements OnInit {
   showUserMenu = false;
   showLogoutConfirm = false;
   readonly isLoggingOut = signal(false);
-  showNoConsultoriosModal = signal<boolean>(false);
+  private readonly officeRequirement = inject(OfficeRequirementService);
+  readonly showNoConsultoriosModal = this.officeRequirement.requested;
   userData: any = null;
   isSidebarCollapsed = false;
   showAppointmentModal = false;
@@ -530,6 +539,7 @@ export class MainLayoutComponent implements OnInit {
 
   // 🔄 Cargar los servicios de la sucursal activa al abrir el modal de nueva cita
   openNewAppointmentModal() {
+    if (!this.officeRequirement.requireOffice()) return;
     this.reasonUnknown = false;
     this.previousReason = '';
     this.previousServiceId = '';
@@ -811,7 +821,7 @@ export class MainLayoutComponent implements OnInit {
       )
         return;
       this.availableBranches = this.authService.getAllBranches();
-      this.showNoConsultoriosModal.set(this.availableBranches.length === 0);
+      if (this.availableBranches.length) this.showNoConsultoriosModal.set(false);
       if (this.availableBranches.length) this.initSelectedBranch();
     } catch (error) {
       console.error('Error al cargar consultorios:', error);
@@ -1074,7 +1084,7 @@ export class MainLayoutComponent implements OnInit {
 
     try {
       const date = new Date(dateStr);
-      return date.toLocaleDateString('es-ES', {
+      return date.toLocaleDateString('es-MX', {
         year: 'numeric',
         month: 'long',
         day: 'numeric',

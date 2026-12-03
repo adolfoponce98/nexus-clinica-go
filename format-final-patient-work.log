@@ -1,0 +1,20 @@
+C:/Users/Adolfo/Documents/google_functions/nexus-clinq-go-functions/functions/domains/bookings/src/auth/service-price-policy.js 52ms
+C:/Users/Adolfo/Documents/google_functions/nexus-clinq-go-functions/functions/domains/bookings/src/http/secure.js 29ms
+C:/Users/Adolfo/Documents/google_functions/nexus-clinq-go-functions/functions/domains/bookings/src/sync/read-api.js 49ms
+C:/Users/Adolfo/Documents/google_functions/nexus-clinq-go-functions/functions/domains/bookings/src/sync/clinic-sync-api.js 19ms
+C:/Users/Adolfo/Documents/google_functions/nexus-clinq-go-functions/functions/domains/bookings/src/stripe/services-quota.js 16ms
+C:/Users/Adolfo/Documents/google_functions/nexus-clinq-go-functions/functions/domains/bookings/src/appointments/getAppointments.js 22ms
+C:/Users/Adolfo/Documents/google_functions/nexus-clinq-go-functions/functions/domains/bookings/src/appointments/saveAppointment.js 31ms
+C:/Users/Adolfo/Documents/google_functions/nexus-clinq-go-functions/functions/domains/bookings/src/appointments/deleteOrUpdateAppointment.js 5ms
+C:/Users/Adolfo/Documents/google_functions/nexus-clinq-go-functions/functions/domains/bookings/src/reports/report-api.js 41ms
+C:/Users/Adolfo/Documents/google_functions/nexus-clinq-go-functions/functions/domains/bookings/src/doctorsOffice/saveOrUpdateConsultorio.js 25ms
+C:/Users/Adolfo/Documents/google_functions/nexus-clinq-go-functions/functions/test/service-price-policy.test.js 7ms
+C:/Users/Adolfo/Documents/google_functions/nexus-clinq-go-functions/functions/test/billing.test.js 70ms
+src/app/patient-drafts/patient-draft-recovery.component.ts 121ms (unchanged)
+src/app/patient-drafts/patient-draft-recovery.service.spec.ts 15ms (unchanged)
+src/app/patient-drafts/patient-draft-recovery.service.ts 17ms (unchanged)
+src/app/patient-drafts/patient-draft.directive.spec.ts 16ms
+src/app/patient-drafts/patient-draft.directive.ts 11ms (unchanged)
+src/app/patient-drafts/patient-draft.store.spec.ts 12ms (unchanged)
+src/app/patient-drafts/patient-draft.store.ts 32ms (unchanged)
+src/app/patient/patient-list/lista-pacientes.component.ts 59ms

@@ -1,3 +1,4 @@
+import { OfficeRequirementService } from '../auth/office-requirement.service';
 import { TestBed } from '@angular/core/testing';
 import { Subject } from 'rxjs';
 import { MatDialog, MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
@@ -6,6 +7,11 @@ import { CreationAccessService } from './creation-access.service';
 import { PlanLimitDialogComponent } from './plan-limit-dialog.component';
 import { BillingService } from './billing.service';
 describe('Creation limits with an actionable plan dialog', () => {
+  beforeEach(() =>
+    TestBed.configureTestingModule({
+      providers: [{ provide: OfficeRequirementService, useValue: { requireOffice: () => true } }],
+    }),
+  );
   it('explains blocked creation once and leaves allowed creation untouched', () => {
     const closed = new Subject<void>(),
       ref = { afterClosed: () => closed };
@@ -76,7 +82,7 @@ describe('Creation limits with an actionable plan dialog', () => {
     expect(fixture.nativeElement.textContent).not.toContain('límite de tu capa gratuita');
   });
   for (const [module, label, cap] of [
-    ['employees', 'empleados', 1],
+    ['employees', 'colaboradores', 1],
     ['services', 'servicios', 3],
   ] as const) {
     it('describes the correct ' + module + ' quota', () => {

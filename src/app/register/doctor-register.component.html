@@ -9,11 +9,12 @@
     <div>
       <h1 class="w-full max-w-[270px]">
         <img
-          src="assets/clinica-go-logo.svg"
+          [src]="
+            theme.isDarkMode() ? 'assets/clinica-go-logo-dark.svg' : 'assets/clinica-go-logo.svg'
+          "
           alt="Clínica Go - Expediente Médico"
           width="640"
           height="180"
-          [style.background-color]="theme.isDarkMode() ? '#ffffff' : 'transparent'"
           class="w-full h-auto object-contain rounded-xl"
         />
       </h1>
@@ -23,7 +24,7 @@
     <div
       class="p-3.5 rounded-2xl bg-[var(--bg-secondary)] border border-[var(--border-color)] shadow-sm space-y-1"
     >
-      <span class="text-[9px] uppercase font-bold text-pink-500 block">Plataforma Médica</span>
+      <span class="text-[9px] uppercase font-bold text-brand-teal block">Plataforma Médica</span>
       <p class="text-[10px] text-[var(--text-muted)] leading-relaxed">
         Gestiona tus pacientes, consultorios y expedientes de forma inteligente.
       </p>
@@ -38,11 +39,12 @@
     <div class="lg:hidden pb-4 border-b border-[var(--border-color)]">
       <h1 class="w-full max-w-[270px]">
         <img
-          src="assets/clinica-go-logo.svg"
+          [src]="
+            theme.isDarkMode() ? 'assets/clinica-go-logo-dark.svg' : 'assets/clinica-go-logo.svg'
+          "
           alt="Clínica Go - Expediente Médico"
           width="640"
           height="180"
-          [style.background-color]="theme.isDarkMode() ? '#ffffff' : 'transparent'"
           class="w-full h-auto object-contain rounded-xl"
         />
       </h1>
@@ -52,16 +54,16 @@
     <!-- 🚨 DIÁLOGO PERSONALIZADO DE ERROR -->
     @if (errorMessage()) {
       <div
-        class="bg-rose-500/15 border border-rose-500/40 text-rose-400 p-4 rounded-2xl flex items-center justify-between gap-3 animate-in fade-in duration-200"
+        class="bg-brand-blue/15 border border-brand-blue/40 text-blue-400 p-4 rounded-2xl flex items-center justify-between gap-3 animate-in fade-in duration-200"
       >
         <div class="flex items-center gap-2.5 text-xs font-bold">
-          <span class="w-2.5 h-2.5 rounded-full bg-rose-500 shrink-0 animate-pulse"></span>
+          <span class="w-2.5 h-2.5 rounded-full bg-brand-blue shrink-0 animate-pulse"></span>
           <span>{{ errorMessage() }}</span>
         </div>
         <button
           type="button"
           (click)="errorMessage.set(null)"
-          class="text-rose-400 hover:text-rose-300 text-xs font-black px-2 py-1 cursor-pointer"
+          class="text-blue-400 hover:text-blue-300 text-xs font-black px-2 py-1 cursor-pointer"
         >
           ✕
         </button>
@@ -74,7 +76,7 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div class="space-y-1">
             <h3
-              class="text-sm font-black uppercase tracking-wider text-pink-500 flex items-center gap-2"
+              class="text-sm font-black uppercase tracking-wider text-brand-teal flex items-center gap-2"
             >
               <lucide-icon [img]="icons.User" class="w-4 h-4"></lucide-icon>
               Paso 1: Información del Médico y Seguridad
@@ -93,25 +95,25 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div class="space-y-1 sm:col-span-2">
             <label class="text-[10px] uppercase font-bold text-[var(--text-muted)]"
-              >Nombre Completo del Doctor</label
+              >Nombre completo del doctor</label
             >
             <input
               type="text"
               formControlName="nombreCompleto"
               placeholder="Dr. Adolfo Ponce"
-              class="w-full bg-[var(--bg-primary)] border border-[var(--border-color)] rounded-2xl py-3 px-4 text-xs text-[var(--text-main)] outline-none focus:border-pink-500 transition-colors"
+              class="w-full bg-[var(--bg-primary)] border border-[var(--border-color)] rounded-2xl py-3 px-4 text-xs text-[var(--text-main)] outline-none focus:border-brand-teal transition-colors"
             />
           </div>
 
           <div class="space-y-1">
             <label class="text-[10px] uppercase font-bold text-[var(--text-muted)]"
-              >Correo Electrónico</label
+              >Correo electrónico</label
             >
             <input
               type="email"
               formControlName="correo"
               placeholder="doctor@ejemplo.com"
-              class="w-full bg-[var(--bg-primary)] border border-[var(--border-color)] rounded-2xl py-3 px-4 text-xs text-[var(--text-main)] outline-none focus:border-pink-500 transition-colors"
+              class="w-full bg-[var(--bg-primary)] border border-[var(--border-color)] rounded-2xl py-3 px-4 text-xs text-[var(--text-main)] outline-none focus:border-brand-teal transition-colors"
             />
           </div>
 
@@ -123,20 +125,20 @@
               type="text"
               formControlName="telefono"
               placeholder="33 1234 5678"
-              class="w-full bg-[var(--bg-primary)] border border-[var(--border-color)] rounded-2xl py-3 px-4 text-xs text-[var(--text-main)] outline-none focus:border-pink-500 transition-colors"
+              class="w-full bg-[var(--bg-primary)] border border-[var(--border-color)] rounded-2xl py-3 px-4 text-xs text-[var(--text-main)] outline-none focus:border-brand-teal transition-colors"
             />
           </div>
         </div>
 
         <!-- Selección de Especialidad (Diseño Moderno y Único) -->
         <div class="space-y-2 pt-2">
-          <label class="text-[10px] uppercase font-black tracking-widest text-purple-500 block"
+          <label class="text-[10px] uppercase font-black tracking-widest text-brand-indigo block"
             >Especialidad Médica Principal</label
           >
           <div class="relative">
             <select
               (change)="agregarEspecialidad($any($event.target).value)"
-              class="w-full bg-[var(--bg-primary)] border border-[var(--border-color)] rounded-2xl py-3.5 px-4 text-xs text-[var(--text-main)] outline-none focus:border-purple-500 transition-colors cursor-pointer appearance-none shadow-inner"
+              class="w-full bg-[var(--bg-primary)] border border-[var(--border-color)] rounded-2xl py-3.5 px-4 text-xs text-[var(--text-main)] outline-none focus:border-brand-indigo transition-colors cursor-pointer appearance-none shadow-inner"
             >
               <option value="" disabled selected>Selecciona una especialidad...</option>
               @for (spec of specialtiesCatalog; track spec.code) {
@@ -159,10 +161,10 @@
           <div class="flex flex-wrap gap-2 pt-1">
             @for (code of especialidadesSeleccionadas(); track code) {
               <div
-                class="flex items-center justify-between w-full bg-purple-500/10 border border-purple-500/20 text-purple-400 px-4 py-3 rounded-2xl text-xs font-bold backdrop-blur-md"
+                class="flex items-center justify-between w-full bg-brand-indigo/10 border border-brand-indigo/20 text-brand-indigo px-4 py-3 rounded-2xl text-xs font-bold backdrop-blur-md"
               >
                 <div class="flex items-center gap-2">
-                  <span class="w-2 h-2 rounded-full bg-purple-500 animate-pulse"></span>
+                  <span class="w-2 h-2 rounded-full bg-brand-indigo animate-pulse"></span>
                   <span
                     >Especialidad seleccionada:
                     <strong class="text-[var(--text-main)]">{{
@@ -171,7 +173,7 @@
                   >
                 </div>
                 <span
-                  class="text-[10px] uppercase tracking-wider font-mono opacity-60 bg-purple-500/20 px-2 py-0.5 rounded-lg"
+                  class="text-[10px] uppercase tracking-wider font-mono opacity-60 bg-brand-indigo/20 px-2 py-0.5 rounded-lg"
                   >{{ code }}</span
                 >
               </div>
@@ -181,7 +183,7 @@
 
         <!-- Sección de Contraseña y Medidor dentro del Paso 1 -->
         <div class="space-y-4 pt-2 border-t border-[var(--border-color)]">
-          <h4 class="text-xs font-black uppercase tracking-wider text-emerald-500">
+          <h4 class="text-xs font-black uppercase tracking-wider text-brand-teal">
             Seguridad de la Cuenta
           </h4>
 
@@ -195,7 +197,7 @@
                   [type]="showPassword() ? 'text' : 'password'"
                   formControlName="password"
                   placeholder="••••••••"
-                  class="w-full bg-[var(--bg-primary)] border border-[var(--border-color)] rounded-2xl py-3 pl-4 pr-10 text-xs text-[var(--text-main)] outline-none focus:border-emerald-500 transition-colors"
+                  class="w-full bg-[var(--bg-primary)] border border-[var(--border-color)] rounded-2xl py-3 pl-4 pr-10 text-xs text-[var(--text-main)] outline-none focus:border-brand-teal transition-colors"
                 />
                 <button
                   type="button"
@@ -212,14 +214,14 @@
 
             <div class="space-y-1">
               <label class="text-[10px] uppercase font-bold text-[var(--text-muted)]"
-                >Confirmar Contraseña</label
+                >Confirmar contraseña</label
               >
               <div class="relative">
                 <input
                   [type]="showConfirmPassword() ? 'text' : 'password'"
                   formControlName="confirmPassword"
                   placeholder="••••••••"
-                  class="w-full bg-[var(--bg-primary)] border border-[var(--border-color)] rounded-2xl py-3 pl-4 pr-10 text-xs text-[var(--text-main)] outline-none focus:border-emerald-500 transition-colors"
+                  class="w-full bg-[var(--bg-primary)] border border-[var(--border-color)] rounded-2xl py-3 pl-4 pr-10 text-xs text-[var(--text-main)] outline-none focus:border-brand-teal transition-colors"
                 />
                 <button
                   type="button"
@@ -243,10 +245,10 @@
               >
                 <span class="text-[var(--text-muted)]">Complejidad de la contraseña</span>
                 <span
-                  [class.text-rose-400]="passwordStrengthPercentage <= 25"
-                  [class.text-amber-400]="passwordStrengthPercentage === 50"
-                  [class.text-blue-400]="passwordStrengthPercentage === 75"
-                  [class.text-emerald-400]="passwordStrengthPercentage === 100"
+                  [class.text-blue-300]="passwordStrengthPercentage <= 25"
+                  [class.text-brand-blue]="passwordStrengthPercentage === 50"
+                  [class.text-brand-indigo]="passwordStrengthPercentage === 75"
+                  [class.text-brand-teal]="passwordStrengthPercentage === 100"
                 >
                   {{ passwordStrengthPercentage === 100 ? 'Segura' : 'Incompleta' }}
                 </span>
@@ -261,7 +263,7 @@
               <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1 text-[10px] font-bold">
                 <div
                   class="flex items-center gap-1.5"
-                  [class.text-emerald-500]="hasMinLength"
+                  [class.text-brand-teal]="hasMinLength"
                   [class.text-[var(--text-muted)]]="!hasMinLength"
                 >
                   <lucide-icon [img]="icons.CheckCircle2" class="w-3.5 h-3.5"></lucide-icon> Mín. 8
@@ -269,7 +271,7 @@
                 </div>
                 <div
                   class="flex items-center gap-1.5"
-                  [class.text-emerald-500]="hasUppercase"
+                  [class.text-brand-teal]="hasUppercase"
                   [class.text-[var(--text-muted)]]="!hasUppercase"
                 >
                   <lucide-icon [img]="icons.CheckCircle2" class="w-3.5 h-3.5"></lucide-icon> 1
@@ -277,7 +279,7 @@
                 </div>
                 <div
                   class="flex items-center gap-1.5"
-                  [class.text-emerald-500]="hasNumber"
+                  [class.text-brand-teal]="hasNumber"
                   [class.text-[var(--text-muted)]]="!hasNumber"
                 >
                   <lucide-icon [img]="icons.CheckCircle2" class="w-3.5 h-3.5"></lucide-icon> 1
@@ -285,7 +287,7 @@
                 </div>
                 <div
                   class="flex items-center gap-1.5"
-                  [class.text-emerald-500]="hasSpecialChar"
+                  [class.text-brand-teal]="hasSpecialChar"
                   [class.text-[var(--text-muted)]]="!hasSpecialChar"
                 >
                   <lucide-icon [img]="icons.CheckCircle2" class="w-3.5 h-3.5"></lucide-icon> 1
@@ -308,7 +310,7 @@
             type="button"
             (click)="proceedToOtp()"
             [disabled]="isLoading()"
-            class="w-full sm:flex-1 bg-brand-gradient hover:opacity-90 disabled:opacity-50 text-white py-4 rounded-2xl font-black uppercase tracking-widest text-xs transition-all cursor-pointer shadow-lg shadow-purple-600/20 flex items-center justify-center gap-2"
+            class="w-full sm:flex-1 bg-brand-gradient hover:opacity-90 disabled:opacity-50 text-white py-4 rounded-2xl font-black uppercase tracking-widest text-xs transition-all cursor-pointer shadow-lg shadow-brand-indigo/20 flex items-center justify-center gap-2"
           >
             @if (isLoading()) {
               <div
@@ -316,7 +318,7 @@
               ></div>
               <span>Enviando código...</span>
             } @else {
-              <span>Continuar a Verificación OTP</span>
+              <span>Continuar</span>
               <lucide-icon [img]="icons.ArrowRight" class="w-4 h-4"></lucide-icon>
             }
           </button>
@@ -368,7 +370,7 @@
         <!-- Temporizador y reenvío -->
         <div class="space-y-2 text-xs">
           <p class="text-[var(--text-muted)] font-bold">
-            El código expira en: <span class="text-pink-500 font-mono">{{ formattedTime }}</span>
+            El código expira en: <span class="text-brand-teal font-mono">{{ formattedTime }}</span>
           </p>
           <button
             type="button"
@@ -403,7 +405,7 @@
     @if (currentStep() === 3) {
       <div class="py-16 text-center space-y-4 animate-in fade-in">
         <div
-          class="w-12 h-12 border-4 border-purple-500 border-t-transparent rounded-full animate-spin mx-auto"
+          class="w-12 h-12 border-4 border-brand-indigo border-t-transparent rounded-full animate-spin mx-auto"
         ></div>
         <p class="text-xs font-bold text-[var(--text-muted)] uppercase tracking-widest">
           Validando código OTP y registrando tus datos de forma segura...
@@ -415,7 +417,7 @@
     @if (currentStep() === 4) {
       <div class="space-y-6 text-center animate-in zoom-in-95 duration-300 py-6">
         <div
-          class="w-20 h-20 bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 rounded-3xl flex items-center justify-center mx-auto shadow-lg"
+          class="w-20 h-20 bg-brand-teal/10 text-brand-teal border border-brand-teal/20 rounded-3xl flex items-center justify-center mx-auto shadow-lg"
         >
           <lucide-icon [img]="icons.CheckCircle2" class="w-10 h-10"></lucide-icon>
         </div>
@@ -425,7 +427,7 @@
             ¡Registro Exitoso!
           </h3>
           <p class="text-xs text-[var(--text-muted)] max-w-sm mx-auto leading-relaxed">
-            Tu cuenta de especialista se ha configurado correctamente en el sistema Clinica Go. Ya
+            Tu cuenta de especialista se ha configurado correctamente en el sistema Clínica Go. Ya
             puedes iniciar sesión.
           </p>
         </div>
@@ -434,7 +436,7 @@
           <button
             type="button"
             (click)="volverAlLogin()"
-            class="w-full sm:w-80 bg-brand-gradient hover:opacity-90 text-white py-4 rounded-2xl font-black uppercase tracking-widest text-xs transition-all cursor-pointer shadow-xl shadow-purple-600/20 mx-auto block"
+            class="w-full sm:w-80 bg-brand-gradient hover:opacity-90 text-white py-4 rounded-2xl font-black uppercase tracking-widest text-xs transition-all cursor-pointer shadow-xl shadow-brand-indigo/20 mx-auto block"
           >
             Volver al Login
           </button>

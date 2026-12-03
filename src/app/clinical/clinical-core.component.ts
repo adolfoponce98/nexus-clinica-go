@@ -150,31 +150,6 @@ export function emptyClinicalCore(): any {
           </p>
         }
       </div>
-      <div class="grid sm:grid-cols-2 gap-3">
-        @for (
-          field of [
-            { key: 'prognosisLife', label: 'Pronóstico para la vida' },
-            { key: 'prognosisFunction', label: 'Pronóstico para la función' },
-          ];
-          track field.key
-        ) {
-          <label class="text-xs"
-            >{{ field.label }} *<select
-              [(ngModel)]="data[field.key]"
-              (ngModelChange)="emit()"
-              [ngModelOptions]="{ standalone: true }"
-              [disabled]="disabled"
-              class="block p-3 border rounded-xl w-full mt-1"
-              style="background:var(--bg-primary)"
-            >
-              <option value="">Selecciona</option>
-              <option>Bueno</option>
-              <option>Malo</option>
-              <option>Reservado</option>
-            </select></label
-          >
-        }
-      </div>
       <label class="block text-xs font-bold"
         >Plan · tratamiento e indicaciones *<textarea
           [(ngModel)]="data.treatment"

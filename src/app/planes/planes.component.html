@@ -121,7 +121,9 @@
       @for (p of visiblePlans(); track p.id) {
         <article
           class="panel plan"
-          [class.active-plan]="billing.active() && billing.state()?.planId === p.id"
+          [class.active-plan]="isCurrentPlan(p)"
+          [attr.aria-current]="isCurrentPlan(p) ? 'true' : null"
+          [attr.aria-label]="isCurrentPlan(p) ? p.title + ', tu plan actual' : p.title"
           [class.credit-plan]="p.kind === 'credits'"
         >
           <div class="plan-top">
@@ -129,7 +131,7 @@
               <lucide-icon [img]="planIcon(p)" [size]="24" />
             </div>
             <span class="tag">{{
-              billing.active() && billing.state()?.planId === p.id
+              isCurrentPlan(p)
                 ? 'TU PLAN ACTUAL'
                 : p.kind === 'credits'
                   ? 'SIN VENCIMIENTO'
@@ -137,6 +139,17 @@
             }}</span>
           </div>
           <h3>{{ p.title }}</h3>
+          @if (isCurrentPlan(p)) {
+            <div class="active-plan-status">
+              <strong
+                ><lucide-icon [img]="icons.ShieldCheck" [size]="16" />Tu suscripción está
+                activa</strong
+              >
+              @if (billing.state()?.expiresAt; as expiresAt) {
+                <span>Acceso vigente hasta el {{ expiresAt | date: 'dd/MM/yyyy' }}</span>
+              }
+            </div>
+          }
           <p class="plan-description">
             {{
               p.description ||
@@ -186,13 +199,21 @@
           <button
             class="plan-cta"
             (click)="billing.active() && p.kind === 'subscription' ? portal() : choose(p)"
-            [disabled]="!p.available || !billing.canManage() || busy() || !!pending()"
+            [disabled]="
+              !p.available ||
+              !billing.canManage() ||
+              busy() ||
+              !!pending() ||
+              (p.kind === 'subscription' && billing.active() && complimentaryOnly())
+            "
           >
             {{
               p.kind === 'credits'
                 ? 'Recargar créditos'
                 : billing.active()
-                  ? 'Administrar suscripción'
+                  ? complimentaryOnly()
+                    ? 'Cortesía activa'
+                    : 'Administrar suscripción'
                   : 'Elegir este plan'
             }}<lucide-icon [img]="icons.ArrowUpRight" [size]="16" />
           </button>

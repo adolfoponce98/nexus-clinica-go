@@ -1,3 +1,4 @@
+import { clinicalAssetNeedsRefresh } from './clinical-asset-expiration';
 import * as CryptoJS from 'crypto-js';
 import { API_URLS } from '../config/api-urls';
 import { SECURITY_CONFIG } from '../config/security.config';
@@ -64,7 +65,13 @@ export function prepareSync(url: string, body: any): SyncRequest {
     if (memory) localStorage.removeItem(key);
     const stored = memory ? clinicalMemory.get(key) : localStorage.getItem(key),
       cached = stored ? JSON.parse(stored) : undefined;
-    if (cached?.version && cached?.data?.success) payload.clientLastUpdate = cached.version;
+    // A clinical record can be unchanged while its temporary image links need renewal.
+    if (
+      cached?.version &&
+      cached?.data?.success &&
+      (!memory || !clinicalAssetNeedsRefresh(cached.data))
+    )
+      payload.clientLastUpdate = cached.version;
     return { body: encode(payload), key, cached, session, memory };
   } catch {
     return result;

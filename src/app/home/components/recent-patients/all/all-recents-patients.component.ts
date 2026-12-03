@@ -63,7 +63,7 @@ export class AllPastPatientsComponent implements OnInit {
         if (item.date) {
           const [y, m, d] = item.date.split('-');
           const dateObj = new Date(parseInt(y), parseInt(m) - 1, parseInt(d));
-          formattedDate = dateObj.toLocaleDateString('es-ES', {
+          formattedDate = dateObj.toLocaleDateString('es-MX', {
             day: 'numeric',
             month: 'long',
             year: 'numeric',

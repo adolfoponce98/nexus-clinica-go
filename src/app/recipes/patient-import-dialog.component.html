@@ -1,0 +1,199 @@
+<main class="import-dialog">
+  <header class="dialog-header">
+    <span class="hero-icon"><lucide-icon [img]="icons.FolderOpen" [size]="24" /></span>
+    <div>
+      <span class="eyebrow">NEXUS IA · ALTA DE PACIENTE</span>
+      <h2>Importar expediente físico</h2>
+      <p><lucide-icon [img]="icons.Building2" [size]="13" />Consultorio: {{ officeName }}</p>
+    </div>
+    <button
+      type="button"
+      class="icon-button close"
+      aria-label="Cerrar importación"
+      (click)="close()"
+      [disabled]="busy"
+    >
+      <lucide-icon [img]="icons.X" />
+    </button>
+  </header>
+  <div class="dialog-content" [attr.aria-busy]="busy">
+    @if (error()) {
+      <div class="feedback error" role="alert">{{ error() }}</div>
+    }
+    @if (created(); as result) {
+      <section class="created">
+        <span class="success-icon"><lucide-icon [img]="icons.Check" [size]="32" /></span>
+        <h3>Expediente creado</h3>
+        <p>La información revisada ya forma parte del expediente del paciente.</p>
+        <strong>{{ result.numeroDeExpediente }}</strong
+        ><button type="button" class="primary" (click)="viewPatient()">Abrir expediente</button
+        ><button type="button" class="secondary" (click)="close()">Cerrar</button>
+      </section>
+    } @else if (!proposal()) {
+      <nav class="steps" aria-label="Flujo de importación">
+        <span class="active">1 · Cargar documentos</span><span>2 · Revisar y corregir</span
+        ><span>3 · Crear expediente</span>
+      </nav>
+      <p class="intro">
+        Sube fotografías o un PDF de un expediente físico o digital. La IA buscará los datos de
+        identificación y antecedentes para que los revises antes de guardarlos.
+      </p>
+      <label class="upload-area" [class.disabled]="busy || !canImport"
+        ><input
+          type="file"
+          multiple
+          accept="image/jpeg,image/png,image/webp,application/pdf"
+          (change)="select($event)"
+          [disabled]="busy || !canImport"
+        /><span class="upload-icon"><lucide-icon [img]="icons.Upload" [size]="29" /></span
+        ><strong>Seleccionar fotografías o PDF</strong
+        ><small>Hasta 3 fotografías o un solo PDF · JPG, PNG y WebP</small
+        ><small>Máximo 5 MB por archivo y 10 MB en total</small></label
+      >
+      <div class="source-grid">
+        @for (item of files(); track item.file; let index = $index) {
+          <article class="source-card">
+            @if (item.preview) {
+              <img [src]="item.preview" [alt]="'Fotografía ' + (index + 1) + ' del expediente'" />
+            } @else {
+              <span class="pdf-icon"><lucide-icon [img]="icons.FileText" [size]="38" />PDF</span>
+            }
+            <div>
+              <strong>{{ item.file.name }}</strong
+              ><small>{{ (item.file.size / 1024 / 1024).toFixed(2) }} MB</small>
+            </div>
+            <button
+              type="button"
+              class="icon-button"
+              (click)="remove(index)"
+              [disabled]="busy"
+              [attr.aria-label]="'Quitar ' + item.file.name"
+            >
+              <lucide-icon [img]="icons.X" [size]="16" />
+            </button>
+          </article>
+        }
+      </div>
+      <div class="info">
+        <lucide-icon [img]="icons.Sparkles" [size]="19" />
+        <p>
+          Se analizan únicamente los datos legibles. Lo que no aparezca quedará vacío para
+          completarlo manualmente. La extracción utiliza 1 crédito IA si se completa correctamente.
+        </p>
+      </div>
+    } @else {
+      <div class="review-heading">
+        <button type="button" class="secondary" (click)="back()" [disabled]="busy">
+          <lucide-icon [img]="icons.ArrowLeft" [size]="16" />Cambiar documentos
+        </button>
+        <div>
+          <h3>Revisa los datos encontrados</h3>
+          <p>Corrige lo necesario. Todavía no se ha creado ningún paciente.</p>
+        </div>
+      </div>
+      @if (warnings.length) {
+        <div class="feedback warning">
+          <lucide-icon [img]="icons.TriangleAlert" [size]="18" />
+          <div>
+            <strong>Datos que requieren revisión</strong>
+            <ul>
+              @for (warning of warnings; track $index) {
+                <li>{{ warning }}</li>
+              }
+            </ul>
+          </div>
+        </div>
+      }
+      @if (duplicates.length) {
+        <div class="feedback warning">
+          <div>
+            <strong>Posible paciente duplicado</strong>
+            <p>
+              Coincide con información de la lista local del consultorio. Revisa si ya tiene
+              expediente antes de crear otro.
+            </p>
+            @for (patient of duplicates; track $index) {
+              <p>
+                {{ patient.nombre || patient.fichaDeIdentificacion?.nombreCompleto }} ·
+                {{ patient.numeroDeExpediente }}
+              </p>
+            }
+          </div>
+        </div>
+      }
+      <div class="import-options">
+        <label
+          >Especialidad del expediente<select [(ngModel)]="specialty" [disabled]="busy">
+            @for (option of specialties; track option.code) {
+              <option [value]="option.code">{{ option.name }}</option>
+            }
+          </select></label
+        ><label
+          >Número de expediente original (Opcional)<input
+            [(ngModel)]="externalRecordNumber"
+            maxlength="100"
+            [disabled]="busy"
+            placeholder="Ej. HOSP-8492"
+          /><small
+            >Se añadirá al final del folio visible de Clínica Go. El ID interno no cambia.</small
+          ></label
+        >
+      </div>
+      <fieldset [disabled]="busy" class="review-form">
+        <app-patient-identification
+          [importData]="proposal().form"
+          [draftEnabled]="false"
+          [showSaveButton]="false"
+          (savePatientData)="save($event)"
+        />
+      </fieldset>
+      <label class="confirmation"
+        ><input type="checkbox" [(ngModel)]="confirmed" [disabled]="busy" /><span
+          >Revisé los datos extraídos y confirmo que corresponden a este paciente.</span
+        ></label
+      >
+    }
+  </div>
+  @if (!created()) {
+    <footer>
+      <span>
+        @if (generating()) {
+          Analizando documentos…
+        } @else if (saving()) {
+          Guardando expediente…
+        } @else {
+          Los documentos se procesan para extraer datos; el alta requiere tu confirmación.
+        }
+      </span>
+      @if (!proposal()) {
+        <button
+          type="button"
+          class="primary"
+          (click)="extract()"
+          [disabled]="busy || !files().length || !canImport"
+        >
+          @if (generating()) {
+            <span class="spinner"></span>
+          } @else {
+            <lucide-icon [img]="icons.Sparkles" [size]="17" />
+          }
+          {{ generating() ? 'Extrayendo datos…' : 'Extraer datos con IA' }}
+        </button>
+      } @else {
+        <button
+          type="button"
+          class="primary"
+          (click)="identification?.onSubmit()"
+          [disabled]="busy || !confirmed || !canImport"
+        >
+          @if (saving()) {
+            <span class="spinner"></span>
+          } @else {
+            <lucide-icon [img]="icons.UserRound" [size]="17" />
+          }
+          {{ saving() ? 'Guardando…' : 'Confirmar y crear paciente' }}
+        </button>
+      }
+    </footer>
+  }
+</main>

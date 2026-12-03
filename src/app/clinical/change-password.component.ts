@@ -1,3 +1,6 @@
+import { PermissionService } from '../auth/permission.service';
+import { SECURITY_CONFIG } from '../config/security.config';
+import * as CryptoJS from 'crypto-js';
 import { Component, inject, signal, OnDestroy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -63,6 +66,8 @@ export class ChangePasswordComponent implements OnDestroy {
   private auth = inject(AuthService);
   private api = inject(ClinicApiService);
   private router = inject(Router);
+  private permissions = inject(PermissionService);
+  readonly passwordChanged = signal(false);
   current = '';
   password = '';
   confirmation = '';
@@ -83,22 +88,72 @@ export class ChangePasswordComponent implements OnDestroy {
     );
   }
   async save() {
-    if (this.busy() || !this.valid()) return;
+    if (this.busy() || this.passwordChanged() || !this.valid()) return;
     this.busy.set(true);
     this.error.set('');
     try {
-      await this.api.post(API_URLS.CHANGE_OWN_PASSWORD, {
+      const previous = this.auth.getSession();
+      const continueSession = !!previous?.idDoctor && previous.mustChangePassword === true;
+      const newPassword = this.password;
+      const result = await this.api.post(API_URLS.CHANGE_OWN_PASSWORD, {
         currentPassword: this.current,
-        newPassword: this.password,
+        newPassword,
+        ...(continueSession ? { continueSession: true } : {}),
       });
+      this.passwordChanged.set(true);
       this.current = this.password = this.confirmation = '';
       this.auth.clearSession();
-      await this.router.navigate(['/login'], { queryParams: { reason: 'password-changed' } });
+      if (continueSession) {
+        const nip = String(result.loginContext?.nip || '');
+        if (!/^\d{6}$/.test(nip))
+          throw new Error('No se pudo recuperar el código del consultorio.');
+        const encrypted = CryptoJS.AES.encrypt(
+          JSON.stringify({
+            email: previous.email,
+            nip,
+            password: newPassword,
+          }),
+          SECURITY_CONFIG.ENCRYPTION_KEY,
+        ).toString();
+        const response = await this.auth.login(API_URLS.LOGINEMPLOYEE, encrypted);
+        const envelope = await response.json();
+        const data = envelope.encryptedData
+          ? JSON.parse(
+              CryptoJS.AES.decrypt(envelope.encryptedData, SECURITY_CONFIG.ENCRYPTION_KEY).toString(
+                CryptoJS.enc.Utf8,
+              ),
+            )
+          : envelope;
+        if (
+          !response.ok ||
+          !data.success ||
+          !(data.sessionToken || data.accessToken) ||
+          data.mustChangePassword ||
+          data.email !== previous.email ||
+          data.idDoctor !== previous.idDoctor
+        )
+          throw new Error(data.error || 'No se pudo iniciar la nueva sesión.');
+        this.auth.saveSession(data);
+        this.auth.initializeEmployeeOffice();
+        await this.router.navigate([this.permissions.firstRoute()], { replaceUrl: true });
+      } else {
+        await this.goToLogin();
+      }
     } catch (e: any) {
-      this.error.set(e.message);
+      this.error.set(
+        this.passwordChanged()
+          ? 'Tu contraseña ya se actualizó. No se pudo completar el acceso automático; inicia sesión con tu nueva contraseña.'
+          : e.message || 'No se pudo actualizar la contraseña.',
+      );
     } finally {
       this.busy.set(false);
     }
+  }
+  async goToLogin() {
+    await this.router.navigate(['/login'], {
+      queryParams: { reason: 'password-changed' },
+      replaceUrl: true,
+    });
   }
   async exit() {
     try {

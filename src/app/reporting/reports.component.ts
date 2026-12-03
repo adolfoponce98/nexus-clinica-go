@@ -1,3 +1,4 @@
+import { PriceVisibilityService } from '../auth/price-visibility.service';
 import { BillingService } from '../planes/billing.service';
 import { Component, inject, OnInit, OnDestroy, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -23,6 +24,7 @@ import {
   templateUrl: './reports.component.html',
 })
 export class ReportsComponent implements OnInit, OnDestroy {
+  readonly prices = inject(PriceVisibilityService);
   readonly billing = inject(BillingService);
   readonly auth = inject(AuthService);
   private readonly api = inject(ClinicApiService);

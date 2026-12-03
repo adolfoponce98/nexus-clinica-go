@@ -64,7 +64,7 @@ export class DetalleCitaModalComponent {
     category: 'Coloración & Estilismo Capilar',
     staffName: 'Dra. Marcela Silva',
     staffRole: 'Estilista Master',
-    location: 'consultorio general',
+    location: 'SIN CONSULTORIO',
     totalPrice: 68000,
     depositPaid: 20000,
     pendingBalance: 48000,

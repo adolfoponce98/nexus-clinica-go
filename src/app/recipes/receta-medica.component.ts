@@ -1,3 +1,4 @@
+import { PatientImportDialogComponent } from './patient-import-dialog.component';
 import { PhysicalTemplateDialogComponent } from './physical-template-dialog.component';
 import { MatDialog } from '@angular/material/dialog';
 import {
@@ -80,6 +81,22 @@ export class RecetaMedicaComponent {
   readonly locked = signal(false);
   goPlans() {
     void this.router.navigate(['/planes']);
+  }
+  openPatientImport() {
+    if (!this.billing.allows('ai')) {
+      this.locked.set(true);
+      return;
+    }
+    this.locked.set(false);
+    this.dialogs.open(PatientImportDialogComponent, {
+      width: '1240px',
+      maxWidth: '96vw',
+      maxHeight: '92dvh',
+      autoFocus: false,
+      disableClose: true,
+      panelClass: 'nexus-asset-dialog',
+      ariaLabel: 'Importar expediente físico',
+    });
   }
   openUpcoming() {
     this.locked.set(true);
